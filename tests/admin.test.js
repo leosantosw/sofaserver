@@ -421,6 +421,7 @@ test('cada tracker diz se é público ou privado', async () => {
   assert.deepEqual(Object.fromEntries(sources.map((source) => [source.name, source.access])), {
     'torrents-csv': 'public',
     'redes-torrents': 'public',
+    'hdr-torrents': 'public',
     comando1: 'public',
     'torrent-dos-filmes': 'public',
     'amigos-share-club': 'private',

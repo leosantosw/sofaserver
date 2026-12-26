@@ -33,6 +33,7 @@ test('sem nada salvo, vale o que o codigo declara', () => {
     [
       ['torrents-csv', 'terms', true],
       ['redes-torrents', 'pages', true],
+      ['hdr-torrents', 'pages', true],
       ['comando1', 'pages', true],
       ['torrent-dos-filmes', 'pages', true],
       ['amigos-share-club', 'pages', false],
@@ -47,7 +48,7 @@ test('tracker desativado nao e construido', () => {
   store.save({ sources: { 'redes-torrents': { enabled: false } } });
 
   const names = createSources(store.config()).map((source) => source.name);
-  assert.deepEqual(names, ['torrents-csv', 'comando1', 'torrent-dos-filmes']);
+  assert.deepEqual(names, ['torrents-csv', 'hdr-torrents', 'comando1', 'torrent-dos-filmes']);
 });
 
 test('patch parcial preserva o que ja estava salvo', () => {

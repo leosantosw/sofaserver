@@ -386,6 +386,16 @@ presence of "Temporada" (season) in the title. The site publishes **one torrent 
 per range of episodes), and the episode name comes from the link's context, together with the
 post's title.
 
+## hdr-torrents
+
+Same family as redes-torrents: an HTML catalog, newest first, 20 cards per page and one
+request per title. Two differences:
+
+- a series page has **one magnet per episode**, and the row around it says which episode it is
+  (`01º E 02º EPISÓDIO`), so that text goes into the name before the classifier reads it;
+- the size is **one per page**, not per magnet: every episode of a series gets the same,
+  approximate size. Pages without it leave the size empty, and the size limit lets them through.
+
 ## amigos-share-club (private)
 
 A private tracker read through its official API (`/api/v1/torrents`), the same one Prowlarr

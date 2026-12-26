@@ -11,6 +11,7 @@ const { createTmdb } = require('./tmdb');
 const SOURCES = [
   require('./trackers/torrentsCsv'),
   require('./trackers/redesTorrents'),
+  require('./trackers/hdrTorrents'),
   require('./trackers/comando'),
   require('./trackers/torrentDosFilmes'),
   require('./trackers/amigosShareClub'),
