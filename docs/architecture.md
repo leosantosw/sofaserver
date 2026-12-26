@@ -35,6 +35,17 @@ A source can set `stopAfterQuietPages: N` to give up on a term after
 N consecutive pages with nothing new. It is worth it where each request is expensive — a
 private tracker with a daily limit — and not here.
 
+### When a tracker goes silent
+
+A site that changes address or layout usually doesn't fail: it answers with a page that has
+no titles, which looks like the end of the list. Two warnings cover this, both in the log and
+in the run's warnings on the panel:
+
+- **Empty first page** (HTML trackers): raised in the same run.
+- **Nothing new for `quietAfterDays`** (7 by default): raised at the end of the tracker's scan,
+  counted from its newest `item.created_at`. `torrents-csv` uses 30 because gaps of over
+  20 days are normal there. A tracker with no torrents yet is never reported.
+
 ### Per-tracker rules
 
 A source can declare rules that apply **only to its own catalog** — what
@@ -422,6 +433,7 @@ module.exports = {
   terms: ['dublado'],                     // scan by search...
   pages: 10,                              // ...or by page, one or the other
   stopAfterQuietPages: 3,                 // optional: expensive requests
+  quietAfterDays: 30,                     // optional: days without a new torrent before warning (7)
   rules: { requireYear: true },           // optional: see "Per-tracker rules"
 
   create({ getJson, getText }) {

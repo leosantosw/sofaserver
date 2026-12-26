@@ -216,6 +216,11 @@ function createItems(db) {
   const stats = () =>
     db.prepare('SELECT source, COUNT(*) AS total FROM item GROUP BY source').all();
 
+  const sourceActivity = () =>
+    db.prepare('SELECT source, COUNT(*) AS total, MAX(created_at) AS lastAddedAt FROM item GROUP BY source').all();
+
+  const lastAddedAt = (source) => db.prepare('SELECT MAX(created_at) AS at FROM item WHERE source = ?').get(source).at;
+
   const query = (sql) => {
     if (!/^\s*select\b/i.test(sql)) throw new Error('apenas SELECT e permitido');
     return db.prepare(sql).all();
@@ -224,7 +229,7 @@ function createItems(db) {
   const itemsByInfohash = (infohash) =>
     db.prepare('SELECT source, source_id AS sourceId FROM item WHERE infohash = ? ORDER BY id').all(infohash);
 
-  return { savePage, applyRules, clearSource, stats, query, knownSourceIds: knownIds, itemsByInfohash };
+  return { savePage, applyRules, clearSource, stats, sourceActivity, lastAddedAt, query, knownSourceIds: knownIds, itemsByInfohash };
 }
 
 module.exports = { createItems, now };

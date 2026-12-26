@@ -7,7 +7,7 @@ function registerJobRoutes(api, { repo, store, runner, scheduler }) {
     job: runner.status(),
     schedule: scheduler.status(),
     stats: {
-      sources: repo.stats(),
+      sources: repo.sourceActivity(),
       works: repo.workStats(),
       types: repo.typeStats(),
       cache: repo.cacheStats(store.config().debrid.provider),

@@ -82,7 +82,7 @@ export const statusSchema = z.object({
   job: jobStatusSchema,
   schedule: scheduleStatusSchema,
   stats: z.object({
-    sources: z.array(z.object({ source: z.string(), total: z.number() })),
+    sources: z.array(z.object({ source: z.string(), total: z.number(), lastAddedAt: z.number().nullish() })),
     works: z.array(z.object({ status: matchStatusSchema, total: z.number() })),
     types: z.array(z.object({ type: workTypeSchema, total: z.number() })),
     cache: z.array(z.object({ source: z.string(), total: z.number(), checked: z.number(), cached: z.number() })).default([]),
@@ -103,6 +103,7 @@ export const sourceSchema = z.object({
   rps: z.number(),
   pages: z.number().nullable(),
   stopAfterQuietPages: z.number().nullable(),
+  quietAfterDays: z.number().optional(),
   terms: z.array(z.string()).nullish(),
   freeleechOnly: z.boolean().optional(),
   rules: z.object({ requireYear: z.boolean(), dedupe: z.enum(['seeders']).nullable() }),

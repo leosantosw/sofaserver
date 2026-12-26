@@ -5,6 +5,14 @@ const { wants } = require('../sources/content');
 const { acceptsResolution } = require('../sources/resolution');
 const { acceptsSize } = require('../sources/sizeLimit');
 
+const DAY = 86400;
+
+function quietDays(source, lastAddedAt) {
+  if (!source.quietAfterDays || !lastAddedAt) return null;
+  const days = Math.floor((Date.now() / 1000 - lastAddedAt) / DAY);
+  return days >= source.quietAfterDays ? days : null;
+}
+
 /**
  * O tracker ordena por seeders e nao tem rota de "mais recentes", entao nao ha
  * como perguntar "o que mudou". Por padrao cada termo e paginado ate o fim:
@@ -104,6 +112,9 @@ async function syncSource(source, { repo, log, signal, onPage = () => {}, onWarn
     total.stop = stop;
     total.stopAfter = stop === 'quiet' ? quietLimit : null;
   }
+
+  const quiet = quietDays(source, repo.lastAddedAt(source.name));
+  if (quiet) warn(`nenhum torrent novo há ${quiet} dias · confira se o site mudou ou saiu do ar`);
 
   // Depois de gravar tudo: so com a base inteira da para ver duplicata que
   // chegou por termos diferentes.

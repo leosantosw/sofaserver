@@ -16,13 +16,15 @@ const SOURCES = [
   require('./trackers/amigosShareClub'),
 ];
 
+const QUIET_AFTER_DAYS = 7;
+
 const MODULES = new Map(SOURCES.map((source) => [source.name, source]));
 
 const loginSources = () => SOURCES.filter((source) => source.requiresLogin).map((source) => source.name);
 
 /** What each tracker declares in code: the baseline the admin UI overrides. */
 const sourceDefaults = () =>
-  SOURCES.map(({ name, site, access, requiresLogin, rps, terms, pages, stopAfterQuietPages, content, resolutions, maxSizeGb, categories, freeleechOnly, rules }) => ({
+  SOURCES.map(({ name, site, access, requiresLogin, rps, terms, pages, stopAfterQuietPages, quietAfterDays, content, resolutions, maxSizeGb, categories, freeleechOnly, rules }) => ({
     name,
     site,
     access,
@@ -33,6 +35,7 @@ const sourceDefaults = () =>
     terms: terms ? [...terms] : null,
     pages: pages ?? null,
     stopAfterQuietPages: stopAfterQuietPages ?? null,
+    quietAfterDays: quietAfterDays ?? QUIET_AFTER_DAYS,
     content: content ?? 'movies',
     resolutions: resolutions ?? null,
     maxSizeGb: maxSizeGb ?? null,

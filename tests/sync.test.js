@@ -258,3 +258,41 @@ test('copies over the size limit are skipped, and older ones over it are removed
   assert.equal(countItems(db), 2);
   db.close();
 });
+
+async function warningsAfter(days, over) {
+  const db = openDb(':memory:');
+  await run(byPages([[torrent(1)]]), db);
+  db.prepare('UPDATE item SET created_at = created_at - ?').run(days * 86400);
+
+  const warnings = [];
+  const onWarn = (text) => warnings.push(text);
+  await syncSource(byPages([[torrent(1)]], { quietAfterDays: 7, ...over }), { repo: createRepo(db), log, onWarn });
+  return warnings;
+}
+
+test('a tracker with nothing new past its limit raises a warning', async () => {
+  const warnings = await warningsAfter(23);
+
+  assert.equal(warnings.length, 1);
+  assert.match(warnings[0], /nenhum torrent novo há 23 dias/);
+});
+
+test('a quiet tracker within its own limit raises no warning', async () => {
+  assert.deepEqual(await warningsAfter(6), []);
+  assert.deepEqual(await warningsAfter(23, { quietAfterDays: 30 }), []);
+});
+
+test('a new torrent clears the quiet warning', async () => {
+  const warnings = await warningsAfter(23, { fetchPage: async () => ({ items: [torrent(2)], nextCursor: null }) });
+
+  assert.deepEqual(warnings, []);
+});
+
+test('a tracker that never brought anything raises no quiet warning', async () => {
+  const warnings = [];
+  const onWarn = (text) => warnings.push(text);
+
+  await syncSource(byPages([[]], { quietAfterDays: 7 }), { repo: createRepo(openDb(':memory:')), log, onWarn });
+
+  assert.deepEqual(warnings, []);
+});

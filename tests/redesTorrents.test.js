@@ -160,3 +160,14 @@ test('o source nao promete seeders que o site nao publica', () => {
   assert.equal(item.leechers, null);
   assert.equal(source.rules.dedupe, undefined, 'dedupe por seeders nao faz sentido sem seeders');
 });
+
+test('an empty first page raises a warning, an empty last page does not', async () => {
+  const warningsOn = async (cursor) => {
+    const warnings = [];
+    await source.create({ getText: async () => '<html></html>' }).fetchPage({ cursor, log: (text) => warnings.push(text) });
+    return warnings;
+  };
+
+  assert.match((await warningsOn(null))[0], /mudado de endereço/);
+  assert.deepEqual(await warningsOn(9), []);
+});

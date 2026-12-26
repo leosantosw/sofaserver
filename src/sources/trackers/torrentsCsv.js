@@ -31,6 +31,7 @@ module.exports = {
   rps: 2,
   terms: TERMS,
   content: 'both',
+  quietAfterDays: 30,
 
   /**
    * Regras deste tracker, e so dele: a base vem cheia de release sem ano e do

@@ -1,4 +1,4 @@
-import { CalendarCheckIcon, ChevronRightIcon, CopyMinusIcon, FlaskConicalIcon, PlayIcon, PlusIcon } from 'lucide-react'
+import { CalendarCheckIcon, ChevronRightIcon, CopyMinusIcon, FlaskConicalIcon, PlayIcon, PlusIcon, TriangleAlertIcon } from 'lucide-react'
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 
@@ -11,6 +11,7 @@ import { useJobActions } from '@/features/jobs/use-job-actions'
 import { AccessBadge } from '@/features/trackers/access-badge'
 import { AddTrackerDialog } from '@/features/trackers/add-tracker-dialog'
 import { openCheckDialog } from '@/features/trackers/check-store'
+import { quietDays } from '@/features/trackers/quiet-days'
 import { TrackerAvatar } from '@/features/trackers/tracker-avatar'
 import { addedTrackers, availableTrackers } from '@/features/trackers/tracker-lists'
 import { formatNumber, plural } from '@/lib/format'
@@ -29,7 +30,7 @@ function summary(source: Source, indexed: number) {
     .join(' · ')
 }
 
-function TrackerRow({ source, indexed, running }: { source: Source; indexed: number; running: boolean }) {
+function TrackerRow({ source, indexed, quiet, running }: { source: Source; indexed: number; quiet: number | null; running: boolean }) {
   const navigate = useNavigate()
   const actions = useJobActions()
   const { name } = source
@@ -53,6 +54,12 @@ function TrackerRow({ source, indexed, running }: { source: Source; indexed: num
           <AccessBadge access={source.access} className="hidden sm:inline-flex" />
         </div>
         <p className="mt-0.5 truncate text-sm text-muted-foreground">{summary(source, indexed)}</p>
+        {quiet && (
+          <p className="mt-1 flex items-center gap-1.5 text-sm text-amber-700 dark:text-amber-400">
+            <TriangleAlertIcon className="size-4 shrink-0" />
+            nada novo há {quiet} dias
+          </p>
+        )}
       </div>
       <div className="hidden items-center gap-2 text-muted-foreground md:flex">
         {source.rules.requireYear && (
@@ -87,7 +94,7 @@ export function TrackersList({ sources, status }: { sources: Source[]; status: S
   const [adding, setAdding] = useState(false)
   const added = addedTrackers(sources)
   const available = availableTrackers(sources)
-  const indexed = (name: string) => status.stats.sources.find((row) => row.source === name)?.total ?? 0
+  const activity = (name: string) => status.stats.sources.find((row) => row.source === name)
 
   const addButton = (
     <Button variant="outline" disabled={!available.length} onClick={() => setAdding(true)}>
@@ -111,7 +118,13 @@ export function TrackersList({ sources, status }: { sources: Source[]; status: S
         {added.length ? (
           <ul className="divide-y">
             {added.map((source) => (
-              <TrackerRow key={source.name} source={source} indexed={indexed(source.name)} running={Boolean(status.job.running)} />
+              <TrackerRow
+                key={source.name}
+                source={source}
+                indexed={activity(source.name)?.total ?? 0}
+                quiet={quietDays(source, activity(source.name)?.lastAddedAt)}
+                running={Boolean(status.job.running)}
+              />
             ))}
           </ul>
         ) : (

@@ -102,6 +102,9 @@ function defineHtmlSource({
       const accepted = entries.filter((entry) => entry.status !== 'filtered');
       const items = accepted.filter((entry) => entry.item).map((entry) => entry.item);
 
+      if (page === 1 && !entries.length) {
+        log?.('a página 1 veio sem nenhum título · o site pode ter mudado de endereço ou de layout');
+      }
       if (accepted.length && !items.length) {
         log?.(`página ${page} sem nenhum magnet · o layout do site pode ter mudado`);
       }
