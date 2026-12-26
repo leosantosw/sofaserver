@@ -35,7 +35,7 @@ function createPrivateTorrents({ repo, store, log }) {
     const { paused } = config.sources.find(({ name }) => name === item.source);
 
     return async () => {
-      if (paused) throw new DebridError('O tracker deste torrent está pausado e ele ainda não está no cache.', 409, 'private_paused');
+      if (paused) throw new DebridError('O tracker deste torrent está desativado e ele ainda não está no cache.', 409, 'private_paused');
       try {
         return await source.torrentFile(item.sourceId);
       } catch (err) {

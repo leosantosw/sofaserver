@@ -67,7 +67,7 @@ function TrackerHeader({ source, indexed, running, mode }: TrackerViewProps & { 
             <h2 className="truncate text-2xl font-semibold tracking-tight">{adding ? `Adicionar ${source.name}` : source.name}</h2>
             <Badge variant="secondary">{MODE_LABEL[source.mode]}</Badge>
             <AccessBadge access={source.access} />
-            {source.paused && <Badge variant="outline">pausado</Badge>}
+            {source.paused && <Badge variant="outline">desativado</Badge>}
             <Hint label={`Abrir ${new URL(source.site).host}`}>
               <Button variant="ghost" size="icon-sm" asChild>
                 <a href={source.site} target="_blank" rel="noopener noreferrer" aria-label={`Abrir o site do ${source.name}`}>

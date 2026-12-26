@@ -39,15 +39,15 @@ describe('PauseButton', () => {
     save.mockReset().mockResolvedValue({} as Settings)
   })
 
-  it('pausa mandando só o campo que muda', async () => {
+  it('desativa mandando só o campo que muda', async () => {
     show(false)
-    await userEvent.click(screen.getByRole('button', { name: 'Pausar' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Desativar' }))
     await waitFor(() => expect(save).toHaveBeenCalledWith({ sources: { comando1: { paused: true } } }))
   })
 
-  it('oferece retomar quando está pausado', async () => {
+  it('oferece ativar quando está desativado', async () => {
     show(true)
-    await userEvent.click(screen.getByRole('button', { name: 'Retomar' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Ativar' }))
     await waitFor(() => expect(save).toHaveBeenCalledWith({ sources: { comando1: { paused: false } } }))
   })
 })

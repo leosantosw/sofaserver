@@ -34,7 +34,7 @@ describe('quietDays', () => {
     expect(quietDays(tracker(), daysAgo(90), NOW)).toBeNull()
   })
 
-  it('não cobra novidade de tracker pausado', () => {
+  it('não cobra novidade de tracker desativado', () => {
     expect(quietDays({ ...tracker(7), paused: true }, daysAgo(23), NOW)).toBeNull()
   })
 })

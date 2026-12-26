@@ -56,7 +56,7 @@ function TrackerRow({ source, indexed, quiet, running }: { source: Source; index
             {MODE_LABEL[source.mode]}
           </Badge>
           <AccessBadge access={source.access} className="hidden sm:inline-flex" />
-          {source.paused && <Badge variant="outline">pausado</Badge>}
+          {source.paused && <Badge variant="outline">desativado</Badge>}
         </div>
         <p className="mt-0.5 truncate text-sm text-muted-foreground">{summary(source, indexed)}</p>
         {quiet && (

@@ -380,7 +380,7 @@ Always `{ "error": "...", "code": "..." }`:
 | 429 | `provider_rate_limit` | TorBox limit (300/min; 60/h for adding uncached) |
 | 502 / 504 | `provider_error` / `provider_unavailable` | TorBox errored, went down or was slow |
 | 409 | `private_not_freeleech` | private torrent not cached and no longer freeleech: *Este torrent não está mais em freeleech e ainda não está no cache.* |
-| 409 | `private_paused` | private torrent not cached and its tracker is paused: *O tracker deste torrent está pausado e ele ainda não está no cache.* |
+| 409 | `private_paused` | private torrent not cached and its tracker is deactivated: *O tracker deste torrent está desativado e ele ainda não está no cache.* |
 | 409 | `private_download_blocked` | the private tracker refused the download, with its reason |
 | 404 | `private_torrent_gone` | the torrent was removed from the private tracker |
 | 502 | `private_login_failed` | the private tracker refused the account saved in the panel |
