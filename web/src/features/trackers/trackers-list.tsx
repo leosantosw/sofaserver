@@ -11,7 +11,6 @@ import { useJobActions } from '@/features/jobs/use-job-actions'
 import { AccessBadge } from '@/features/trackers/access-badge'
 import { AddTrackerDialog } from '@/features/trackers/add-tracker-dialog'
 import { openCheckDialog } from '@/features/trackers/check-store'
-import { PauseButton } from '@/features/trackers/pause-button'
 import { quietDays } from '@/features/trackers/quiet-days'
 import { TrackerAvatar } from '@/features/trackers/tracker-avatar'
 import { addedTrackers, availableTrackers } from '@/features/trackers/tracker-lists'
@@ -19,6 +18,7 @@ import { formatNumber, plural } from '@/lib/format'
 import { CONTENT, MODE_LABEL, SOURCE_SYNC } from '@/lib/labels'
 import { paths } from '@/lib/paths'
 import type { Source, Status } from '@/lib/schemas'
+import { cn } from '@/lib/utils'
 
 function summary(source: Source, indexed: number) {
   return [
@@ -38,12 +38,15 @@ function TrackerRow({ source, indexed, quiet, running }: { source: Source; index
 
   return (
     <li
-      className="flex cursor-pointer items-center gap-3 px-4 py-3.5 transition hover:bg-muted/50 sm:gap-4 sm:px-5 sm:py-4"
+      className={cn(
+        'flex cursor-pointer items-center gap-3 px-4 py-3.5 transition hover:bg-muted/50 sm:gap-4 sm:px-5 sm:py-4',
+        source.paused && 'bg-muted hover:bg-muted/80'
+      )}
       onClick={(event) => {
         if (!(event.target as HTMLElement).closest('button, a')) navigate(paths.tracker(name))
       }}
     >
-      <TrackerAvatar name={name} className={source.paused ? 'opacity-50' : undefined} />
+      <TrackerAvatar name={name} className={source.paused ? 'opacity-50 grayscale' : undefined} />
       <div className={source.paused ? 'min-w-0 flex-1 opacity-60' : 'min-w-0 flex-1'}>
         <div className="flex items-center gap-2">
           <Link to={paths.tracker(name)} className="truncate font-semibold hover:underline">
@@ -86,7 +89,6 @@ function TrackerRow({ source, indexed, quiet, running }: { source: Source; index
             <PlayIcon />
           </Button>
         </Hint>
-        <PauseButton source={source} />
       </div>
       <ChevronRightIcon className="hidden size-4 shrink-0 text-muted-foreground sm:block" />
     </li>

@@ -41,13 +41,13 @@ describe('PauseButton', () => {
 
   it('pausa mandando só o campo que muda', async () => {
     show(false)
-    await userEvent.click(screen.getByRole('button', { name: 'Pausar comando1' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Pausar' }))
     await waitFor(() => expect(save).toHaveBeenCalledWith({ sources: { comando1: { paused: true } } }))
   })
 
   it('oferece retomar quando está pausado', async () => {
     show(true)
-    await userEvent.click(screen.getByRole('button', { name: 'Retomar comando1' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Retomar' }))
     await waitFor(() => expect(save).toHaveBeenCalledWith({ sources: { comando1: { paused: false } } }))
   })
 })

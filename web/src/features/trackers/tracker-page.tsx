@@ -22,6 +22,7 @@ import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 import { useJobActions } from '@/features/jobs/use-job-actions'
 import { openCheckDialog } from '@/features/trackers/check-store'
 import { AccessBadge } from '@/features/trackers/access-badge'
+import { PauseButton } from '@/features/trackers/pause-button'
 import { pagesFieldText } from '@/features/trackers/scan-text'
 import { TrackerAvatar } from '@/features/trackers/tracker-avatar'
 import { AccountSection } from '@/features/trackers/account-section'
@@ -85,6 +86,7 @@ function TrackerHeader({ source, indexed, running, mode }: TrackerViewProps & { 
             Testar
           </Button>
         </Hint>
+        {!adding && <PauseButton source={source} />}
         {!adding && (
           <Hint label={SOURCE_SYNC.hint(source.name)}>
             <Button type="button" variant="outline" disabled={running || source.paused} onClick={() => actions.sync([source.name])}>
@@ -367,9 +369,10 @@ function TrackerRoute({ name, mode }: { name: string; mode: Mode }) {
   }, [redirect, source, name, navigate])
 
   if (!source || redirect) return null
+  const formSource = { ...source, paused: undefined }
   return (
     <TrackerFormView
-      key={JSON.stringify([source, settings.secrets])}
+      key={JSON.stringify([formSource, settings.secrets])}
       source={source}
       secrets={settings.secrets}
       indexed={indexed}
