@@ -130,6 +130,24 @@ the American one. After that, the 2× popularity margin applies.
 
 `requireYear` applies only to movies: episodes without a year are common and don't prevent a match.
 
+### Why there is no `work_id`
+
+`item` and `work` are linked by the match key, `(type, title, year)` for movies and
+`(type, title)` for series, not by a foreign key. The rule is written once, in `itemOf`
+(`db/works.js`), and every query reuses it. What this buys:
+
+- **The torrent doesn't wait for the work.** The sync writes items on their own; the works
+  are registered afterwards and TMDB fills them in later, or never.
+- **The link follows the name.** When a torrent is read again and its title or year comes out
+  different, it moves to the right work by itself. A stored id would keep pointing to the old one.
+- **Items can be deleted freely.** The work stays as a TMDB cache and is found again when the
+  release comes back.
+
+Works that turn out to be the same TMDB title under different names are grouped by `lead_id`.
+
+A query that joins the two tables by hand must leave the year out for series; joining on
+`year` drops every episode whose name carries one.
+
 ### Why it is a separate step
 
 - **After the tracker rules.** They delete ~23% of the catalog; looking things up
