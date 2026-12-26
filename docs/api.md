@@ -76,6 +76,7 @@ Movies by default. Series have the same categories, built only from series:
 
 | Category | What |
 |---|---|
+| `lancamentos` | `Filmes de 2026` / `Séries de 2026` (Movies/Series of 2026): released in the current year, newest `release_date` first. The year follows the server's clock; while the new year has fewer than 20 titles, the row covers both (`Filmes de 2026 e 2027`). The id never changes |
 | `novidades` | `Adicionados recentemente` (Recently added), by date of entry into the catalog |
 | `melhores` | `Melhores notas` (Top rated) |
 | `genero-<genre>` | one per genre with at least 10 movies (`genero-terror`, `genero-acao`…) |
@@ -84,6 +85,7 @@ Movies by default. Series have the same categories, built only from series:
 // GET /api/categories?preview=12
 {
   "categories": [
+    { "id": "lancamentos", "title": "Filmes de 2026", "total": 827, "movies": [ ... ] },
     { "id": "novidades", "title": "Adicionados recentemente", "total": 955, "movies": [ ... ] },
     { "id": "genero-terror", "title": "Terror", "total": 121, "movies": [ ... ] }
   ]

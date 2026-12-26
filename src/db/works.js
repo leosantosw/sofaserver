@@ -50,9 +50,11 @@ const cachedClause = (cached) => {
   return cached ? HAS_CACHED_COPY : `NOT ${HAS_CACHED_COPY}`;
 };
 
-const listFilters = ({ genre, cached }) => {
+const RELEASED_BETWEEN = 'AND w.release_date >= @releasedFrom AND w.release_date < @releasedBefore';
+
+const listFilters = ({ genre, cached, released }) => {
   const byCache = cachedClause(cached);
-  return `${genre ? WHERE_GENRE : ''} ${byCache ? `AND ${byCache}` : ''}`;
+  return `${genre ? WHERE_GENRE : ''} ${released ? RELEASED_BETWEEN : ''} ${byCache ? `AND ${byCache}` : ''}`;
 };
 
 /**
@@ -70,6 +72,7 @@ const ORDER = [
 const ORDERS = {
   default: ORDER,
   added: 'last_added DESC, w.id DESC',
+  released: 'w.release_date DESC, w.id DESC',
   rating: `${RATED} DESC NULLS LAST, w.id DESC`,
 };
 
@@ -204,7 +207,7 @@ function createWorks(db) {
    * `minVotes` comes per call (editable from the panel), `genre` and `order`
    * come from the chosen category.
    */
-  function listWorks(type, { page = 1, limit = 50, minVotes, genre = null, order = 'default', all = false, cached = null, provider = null }) {
+  function listWorks(type, { page = 1, limit = 50, minVotes, genre = null, released = null, order = 'default', all = false, cached = null, provider = null }) {
     const perPage = Math.min(Math.max(Number(limit) || 50, 1), 200);
     const atual = Math.max(Number(page) || 1, 1);
 
@@ -212,6 +215,8 @@ function createWorks(db) {
       type,
       minVotes,
       genre: genre ? `%, ${genre}, %` : null,
+      releasedFrom: released?.from,
+      releasedBefore: released?.before,
       all: all ? 1 : 0,
       provider: provider ?? '',
       limit: perPage,
@@ -219,14 +224,19 @@ function createWorks(db) {
     };
 
     const list =
-      `${WORK_SELECT} ${WHERE_LISTABLE_ALL} AND ${IS_LEAD} ${listFilters({ genre, cached })} GROUP BY w.id ` +
+      `${WORK_SELECT} ${WHERE_LISTABLE_ALL} AND ${IS_LEAD} ${listFilters({ genre, cached, released })} GROUP BY w.id ` +
       `ORDER BY ${ORDERS[order] ?? ORDER} LIMIT @limit OFFSET @offset`;
 
     const rows = db.prepare(list).all(bind(list, values));
-    const count = countListable({ genre, cached });
+    const count = countListable({ genre, cached, released });
     const { total } = db.prepare(count).get(bind(count, values));
 
     return { rows, page: atual, limit: perPage, total };
+  }
+
+  function countReleased(type, released) {
+    const sql = countListable({ released });
+    return db.prepare(sql).get(bind(sql, { type, all: 0, releasedFrom: released.from, releasedBefore: released.before })).total;
   }
 
   /** How many listable works each genre has, most first. */
@@ -314,7 +324,7 @@ function createWorks(db) {
 
   const typeStats = () => db.prepare(TYPE_STATS).all();
 
-  return { listWorks, genreCounts, getWork, listTorrents, pendingWorks, registerWorks, refreshLeads, saveWork, workStats, typeStats };
+  return { listWorks, countReleased, genreCounts, getWork, listTorrents, pendingWorks, registerWorks, refreshLeads, saveWork, workStats, typeStats };
 }
 
 module.exports = { createWorks, cachedClause, WITH_TORRENTS, HAS_TORRENTS, IS_LEAD, ITEM_TO_WORK };

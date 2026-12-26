@@ -41,6 +41,7 @@ function registerCatalog(app, { repo, store, cacheStatus }, { path, type, key, s
       ...query,
       minVotes: votes,
       genre: category?.genre ?? null,
+      released: category?.released ?? null,
       order: category?.order ?? 'default',
       cached: cached ?? null,
       provider: provider(),

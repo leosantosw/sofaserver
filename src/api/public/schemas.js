@@ -332,7 +332,7 @@ const CATEGORIES = {
   summary: 'Lista as categorias',
   description:
     'As linhas da tela inicial, montadas a partir do próprio catálogo: as fixas ' +
-    '(*Adicionados recentemente*, *Melhores notas*) e uma por gênero com pelo menos ' +
+    '(os lançamentos do ano, *Adicionados recentemente*, *Melhores notas*) e uma por gênero com pelo menos ' +
     '10 obras. Categoria vazia não entra.\n\n' +
     'Filmes por padrão; com `type=series`, as categorias das séries, que vêm em `series` ' +
     'em vez de `movies`.\n\n' +
