@@ -33,19 +33,23 @@ function registerCatalog(app, { repo, store, cacheStatus }, { path, type, key, s
     const votes = minVotes();
     const { category: id, cached, ...query } = request.query;
 
-    // A category is a saved filter: it decides what enters the list and in which order.
-    const category = id ? findCategory(repo, type, id) : null;
-    if (id && !category) return reply.code(404).send({ error: 'categoria nao encontrada' });
+    const options = { minVotes: votes, cached: cached ?? null, provider: provider() };
 
-    const { rows, page, limit, total } = repo.listWorks(type, {
-      ...query,
-      minVotes: votes,
-      genre: category?.genre ?? null,
-      released: category?.released ?? null,
-      order: category?.order ?? 'default',
-      cached: cached ?? null,
-      provider: provider(),
-    });
+    if (id) {
+      const category = findCategory(repo, type, id, { ...options, all: query.all });
+      if (!category) return reply.code(404).send({ error: 'categoria nao encontrada' });
+      const { page, limit } = query;
+      const total = category.works.length;
+      return {
+        [key]: category.works.slice((page - 1) * limit, page * limit).map((work) => toWorkCard(work, votes)),
+        page,
+        limit,
+        total,
+        pages: Math.ceil(total / limit),
+      };
+    }
+
+    const { rows, page, limit, total } = repo.listWorks(type, { ...query, ...options });
 
     return {
       [key]: rows.map((row) => toWorkCard(row, votes)),

@@ -76,10 +76,23 @@ Movies by default. Series have the same categories, built only from series:
 
 | Category | What |
 |---|---|
-| `lancamentos` | `Filmes de 2026` / `Séries de 2026` (Movies/Series of 2026): released in the current year, newest `release_date` first. The year follows the server's clock; while the new year has fewer than 20 titles, the row covers both (`Filmes de 2026 e 2027`). The id never changes |
+| `lancamentos` | `Filmes de 2026` / `Séries de 2026` (Movies/Series of 2026): released in the current year, newest `release_date` first |
+| `temporadas` | `Novas temporadas` (New seasons), series only: premiered in an earlier year, with a season from 2 on whose torrent name carries the current year; newest arrival first. With `cached=true`, that season must be cached |
+| `populares` | `Populares de 2026` (Popular in 2026): the same releases, most voted first |
 | `novidades` | `Adicionados recentemente` (Recently added), by date of entry into the catalog |
-| `melhores` | `Melhores notas` (Top rated) |
-| `genero-<genre>` | one per genre with at least 10 movies (`genero-terror`, `genero-acao`…) |
+| `melhores` | `Melhores dos últimos 5 anos` (Best of the last 5 years): rating 7 or more |
+| `classicos` | `Clássicos` (Classics): rating 7 or more, at least 25 years old (20 for series) |
+| `genero-<genre>` | a genre with at least 10 titles (`genero-terror`, `genero-acao`…). Close TMDB genres share a row, e.g. `Ação`, `Aventura` and `Action & Adventure` |
+
+How the rows are built (`src/api/public/homeRows.js`):
+
+- **The year follows the server's clock.** While the new year has fewer than 20 titles, the rows
+  cover both (`Filmes de 2026 e 2027`). The ids never change.
+- **Ratings are weighted by votes**, so 9.6 from 50 people does not beat 8.7 from 30 thousand.
+  Genres also take 0.03 off per year of age, or old films would fill every row.
+- **A row leaves out the first 12 titles of each row above it.** The size is fixed, not the
+  client's `preview`, so `/api/movies?category=<id>` continues the row exactly where it stopped.
+  A genre left with fewer than 6 titles is hidden.
 
 ```json
 // GET /api/categories?preview=12

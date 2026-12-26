@@ -30,14 +30,8 @@ const LEAD_SELF = 'UPDATE work SET lead_id = id WHERE lead_id IS NULL';
 /** Nota so conta com votacao suficiente -- a mesma regra para ordenar e exibir. */
 const RATED = 'CASE WHEN w.votes >= @minVotes THEN w.rating END';
 
-const WHERE_LISTAVEL = `WHERE w.type = @type AND w.status = 'ok'`;
-
 // `all` also lists what the TMDB did not match (or never saw): no poster, title from the torrent.
 const WHERE_LISTABLE_ALL = `WHERE w.type = @type AND (w.status = 'ok' OR @all = 1)`;
-
-// The genre column is a list ("Terror, Thriller"); the commas around it make
-// the match exact, so "Terror" never matches "Terror psicológico".
-const WHERE_GENRE = `AND ', ' || w.genres || ', ' LIKE @genre`;
 
 const HAS_CACHED_COPY = `EXISTS (
   SELECT 1 FROM work m JOIN item i ON ${itemOf('m')}
@@ -50,11 +44,9 @@ const cachedClause = (cached) => {
   return cached ? HAS_CACHED_COPY : `NOT ${HAS_CACHED_COPY}`;
 };
 
-const RELEASED_BETWEEN = 'AND w.release_date >= @releasedFrom AND w.release_date < @releasedBefore';
-
-const listFilters = ({ genre, cached, released }) => {
-  const byCache = cachedClause(cached);
-  return `${genre ? WHERE_GENRE : ''} ${released ? RELEASED_BETWEEN : ''} ${byCache ? `AND ${byCache}` : ''}`;
+const cacheFilter = (cached) => {
+  const clause = cachedClause(cached);
+  return clause ? `AND ${clause}` : '';
 };
 
 /**
@@ -68,14 +60,6 @@ const ORDER = [
   'w.id DESC',
 ].join(', ');
 
-/** Every order ends in `w.id`, so paging never repeats nor skips a work. */
-const ORDERS = {
-  default: ORDER,
-  added: 'last_added DESC, w.id DESC',
-  released: 'w.release_date DESC, w.id DESC',
-  rating: `${RATED} DESC NULLS LAST, w.id DESC`,
-};
-
 /** O JOIN interno exclui obra que ficou sem nenhuma copia. */
 const WORK_SELECT = `
   SELECT w.*,
@@ -86,16 +70,21 @@ const WORK_SELECT = `
   ${WITH_TORRENTS}
 `;
 
-const countListable = (filters) => `
+const countListable = (cached) => `
   SELECT COUNT(*) AS total FROM (
-    SELECT w.id FROM work w ${WITH_TORRENTS} ${WHERE_LISTABLE_ALL} AND ${IS_LEAD} ${listFilters(filters)} GROUP BY w.id
+    SELECT w.id FROM work w ${WITH_TORRENTS} ${WHERE_LISTABLE_ALL} AND ${IS_LEAD} ${cacheFilter(cached)} GROUP BY w.id
   )
 `;
 
-/** Genres of the listable works, one row per work; counting happens in JS. */
-const GENRES_LISTAVEL = `
-  SELECT w.genres FROM work w
-  ${WHERE_LISTAVEL} AND w.genres IS NOT NULL AND ${IS_LEAD} AND ${HAS_TORRENTS}
+const CACHED_ITEM = `AND EXISTS (
+  SELECT 1 FROM debrid_cache c WHERE c.infohash = i.infohash AND c.provider = @provider AND c.cached = 1
+)`;
+
+const seasonsSql = (cached) => `
+  SELECT m.lead_id AS workId, i.season, MAX(i.year) AS year, MIN(i.created_at) AS arrivedAt
+  FROM work m JOIN item i ON ${itemOf('m')}
+  WHERE m.type = 'series' AND i.season > 1 AND i.year IS NOT NULL ${cached ? CACHED_ITEM : ''}
+  GROUP BY m.lead_id, i.season
 `;
 
 /** The same infohash from two trackers is one copy: the most seeded one stays. */
@@ -203,20 +192,14 @@ function createWorks(db) {
   const insert = db.prepare(INSERT);
   const update = db.prepare(UPDATE);
 
-  /**
-   * `minVotes` comes per call (editable from the panel), `genre` and `order`
-   * come from the chosen category.
-   */
-  function listWorks(type, { page = 1, limit = 50, minVotes, genre = null, released = null, order = 'default', all = false, cached = null, provider = null }) {
+  /** `minVotes` comes per call: it is editable from the panel. */
+  function listWorks(type, { page = 1, limit = 50, minVotes, all = false, cached = null, provider = null }) {
     const perPage = Math.min(Math.max(Number(limit) || 50, 1), 200);
     const atual = Math.max(Number(page) || 1, 1);
 
     const values = {
       type,
       minVotes,
-      genre: genre ? `%, ${genre}, %` : null,
-      releasedFrom: released?.from,
-      releasedBefore: released?.before,
       all: all ? 1 : 0,
       provider: provider ?? '',
       limit: perPage,
@@ -224,30 +207,24 @@ function createWorks(db) {
     };
 
     const list =
-      `${WORK_SELECT} ${WHERE_LISTABLE_ALL} AND ${IS_LEAD} ${listFilters({ genre, cached, released })} GROUP BY w.id ` +
-      `ORDER BY ${ORDERS[order] ?? ORDER} LIMIT @limit OFFSET @offset`;
+      `${WORK_SELECT} ${WHERE_LISTABLE_ALL} AND ${IS_LEAD} ${cacheFilter(cached)} GROUP BY w.id ` +
+      `ORDER BY ${ORDER} LIMIT @limit OFFSET @offset`;
 
     const rows = db.prepare(list).all(bind(list, values));
-    const count = countListable({ genre, cached, released });
+    const count = countListable(cached);
     const { total } = db.prepare(count).get(bind(count, values));
 
     return { rows, page: atual, limit: perPage, total };
   }
 
-  function countReleased(type, released) {
-    const sql = countListable({ released });
-    return db.prepare(sql).get(bind(sql, { type, all: 0, releasedFrom: released.from, releasedBefore: released.before })).total;
+  function homeWorks(type, { all = false, cached = null, provider = null } = {}) {
+    const sql = `${WORK_SELECT} ${WHERE_LISTABLE_ALL} AND ${IS_LEAD} ${cacheFilter(cached)} GROUP BY w.id`;
+    return db.prepare(sql).all(bind(sql, { type, all: all ? 1 : 0, provider: provider ?? '' }));
   }
 
-  /** How many listable works each genre has, most first. */
-  function genreCounts(type) {
-    const counts = new Map();
-    for (const row of db.prepare(GENRES_LISTAVEL).all({ type })) {
-      for (const genre of row.genres.split(', ')) counts.set(genre, (counts.get(genre) ?? 0) + 1);
-    }
-    return [...counts]
-      .map(([genre, total]) => ({ genre, total }))
-      .sort((a, b) => b.total - a.total || a.genre.localeCompare(b.genre, 'pt-BR'));
+  function workSeasons({ cached = null, provider = null } = {}) {
+    const sql = seasonsSql(cached);
+    return db.prepare(sql).all(bind(sql, { provider: provider ?? '' }));
   }
 
   const getWork = (id, type) =>
@@ -324,7 +301,7 @@ function createWorks(db) {
 
   const typeStats = () => db.prepare(TYPE_STATS).all();
 
-  return { listWorks, countReleased, genreCounts, getWork, listTorrents, pendingWorks, registerWorks, refreshLeads, saveWork, workStats, typeStats };
+  return { listWorks, homeWorks, workSeasons, getWork, listTorrents, pendingWorks, registerWorks, refreshLeads, saveWork, workStats, typeStats };
 }
 
 module.exports = { createWorks, cachedClause, WITH_TORRENTS, HAS_TORRENTS, IS_LEAD, ITEM_TO_WORK };

@@ -331,9 +331,10 @@ const CATEGORIES = {
   tags: [TAGS.catalogo],
   summary: 'Lista as categorias',
   description:
-    'As linhas da tela inicial, montadas a partir do próprio catálogo: as fixas ' +
-    '(os lançamentos do ano, *Adicionados recentemente*, *Melhores notas*) e uma por gênero com pelo menos ' +
-    '10 obras. Categoria vazia não entra.\n\n' +
+    'As linhas da tela inicial, montadas a partir do próprio catálogo: lançamentos do ano, ' +
+    'novas temporadas (só séries), populares do ano, adicionados recentemente, melhores dos últimos ' +
+    '5 anos, clássicos e os gêneros com pelo menos 10 obras. Categoria vazia não entra.\n\n' +
+    'As 12 primeiras obras de uma linha não se repetem nas linhas de baixo.\n\n' +
     'Filmes por padrão; com `type=series`, as categorias das séries, que vêm em `series` ' +
     'em vez de `movies`.\n\n' +
     'Com `preview`, cada categoria já vem com as primeiras obras — a tela inicial ' +

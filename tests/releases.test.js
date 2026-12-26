@@ -21,7 +21,7 @@ function addWork(repo, { title, type = 'movie', releaseDate }) {
 
 const newRepo = () => createRepo(openDb(':memory:'));
 const letters = (n) => String.fromCharCode(65 + Math.floor(n / 26), 65 + (n % 26));
-const releasesOf = (repo, type, date) => listCategories(repo, type, new Date(date))[0];
+const releasesOf = (repo, type, date) => listCategories(repo, type, { minVotes: 10, now: new Date(date) }).find((row) => row.id === 'lancamentos');
 
 function fillYear(repo, year, count) {
   for (let i = 0; i < count; i++) addWork(repo, { title: `Filme ${letters(i)} De${year}`, releaseDate: `${year}-01-${String(i + 1).padStart(2, '0')}` });
@@ -31,9 +31,9 @@ test('the first row is the current year, with the kind in the title', () => {
   const repo = newRepo();
   fillYear(repo, 2026, 20);
 
-  const [first, second] = listCategories(repo, 'movie', new Date('2026-12-26T12:00:00'));
+  const [first] = listCategories(repo, 'movie', { minVotes: 10, now: new Date('2026-12-26T12:00:00') });
 
-  assert.deepEqual([first.id, first.title, second.id], ['lancamentos', 'Filmes de 2026', 'novidades']);
+  assert.deepEqual([first.id, first.title], ['lancamentos', 'Filmes de 2026']);
 });
 
 test('right after the year turns, the row covers both years until the new one has enough', () => {
@@ -45,6 +45,7 @@ test('right after the year turns, the row covers both years until the new one ha
 
   addWork(repo, { title: 'O Vigesimo', releaseDate: '2027-01-21' });
   assert.equal(releasesOf(repo, 'movie', '2027-01-22T12:00:00').title, 'Filmes de 2027');
+  addWork(repo, { title: 'Uma Serie', type: 'series', releaseDate: '2026-05-01' });
   assert.equal(releasesOf(repo, 'series', '2027-01-22T12:00:00').title, 'Séries de 2026 e 2027');
 });
 
