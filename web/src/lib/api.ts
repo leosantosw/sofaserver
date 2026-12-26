@@ -72,6 +72,7 @@ export type SettingsPatch = Partial<{
 
 export type SourcePatch = Partial<{
   enabled: boolean
+  paused: boolean
   content: string
   rps: number
   pages: number | null

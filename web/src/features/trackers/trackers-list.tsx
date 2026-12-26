@@ -11,6 +11,7 @@ import { useJobActions } from '@/features/jobs/use-job-actions'
 import { AccessBadge } from '@/features/trackers/access-badge'
 import { AddTrackerDialog } from '@/features/trackers/add-tracker-dialog'
 import { openCheckDialog } from '@/features/trackers/check-store'
+import { PauseButton } from '@/features/trackers/pause-button'
 import { quietDays } from '@/features/trackers/quiet-days'
 import { TrackerAvatar } from '@/features/trackers/tracker-avatar'
 import { addedTrackers, availableTrackers } from '@/features/trackers/tracker-lists'
@@ -42,8 +43,8 @@ function TrackerRow({ source, indexed, quiet, running }: { source: Source; index
         if (!(event.target as HTMLElement).closest('button, a')) navigate(paths.tracker(name))
       }}
     >
-      <TrackerAvatar name={name} />
-      <div className="min-w-0 flex-1">
+      <TrackerAvatar name={name} className={source.paused ? 'opacity-50' : undefined} />
+      <div className={source.paused ? 'min-w-0 flex-1 opacity-60' : 'min-w-0 flex-1'}>
         <div className="flex items-center gap-2">
           <Link to={paths.tracker(name)} className="truncate font-semibold hover:underline">
             {name}
@@ -52,6 +53,7 @@ function TrackerRow({ source, indexed, quiet, running }: { source: Source; index
             {MODE_LABEL[source.mode]}
           </Badge>
           <AccessBadge access={source.access} className="hidden sm:inline-flex" />
+          {source.paused && <Badge variant="outline">pausado</Badge>}
         </div>
         <p className="mt-0.5 truncate text-sm text-muted-foreground">{summary(source, indexed)}</p>
         {quiet && (
@@ -80,10 +82,11 @@ function TrackerRow({ source, indexed, quiet, running }: { source: Source; index
           </Button>
         </Hint>
         <Hint label={SOURCE_SYNC.hint(name)}>
-          <Button variant="ghost" size="icon" aria-label={`${SOURCE_SYNC.action} em ${name}`} disabled={running} onClick={() => actions.sync([name])}>
+          <Button variant="ghost" size="icon" aria-label={`${SOURCE_SYNC.action} em ${name}`} disabled={running || source.paused} onClick={() => actions.sync([name])}>
             <PlayIcon />
           </Button>
         </Hint>
+        <PauseButton source={source} />
       </div>
       <ChevronRightIcon className="hidden size-4 shrink-0 text-muted-foreground sm:block" />
     </li>

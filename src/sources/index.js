@@ -31,6 +31,7 @@ const sourceDefaults = () =>
     requiresLogin: Boolean(requiresLogin),
     mode: terms ? 'terms' : 'pages',
     enabled: !requiresLogin,
+    paused: false,
     rps,
     terms: terms ? [...terms] : null,
     pages: pages ?? null,
@@ -44,11 +45,11 @@ const sourceDefaults = () =>
     rules: { requireYear: false, dedupe: null, ...rules },
   }));
 
-/** Only enabled trackers are built, unless asked; `signal` aborts their in-flight requests. */
+/** Only enabled trackers that are not paused are built, unless asked; `signal` aborts their in-flight requests. */
 function createSources(config, { signal, includeDisabled = false } = {}) {
   return (config.sources ?? sourceDefaults())
-    .filter((settings) => includeDisabled || settings.enabled)
-    .map(({ enabled, mode, ...settings }) => {
+    .filter((settings) => includeDisabled || (settings.enabled && !settings.paused))
+    .map(({ enabled, paused, mode, ...settings }) => {
       const http = createHttpClient({ rps: settings.rps, ...config.http, signal });
       return { ...settings, ...MODULES.get(settings.name).create(http, settings) };
     });

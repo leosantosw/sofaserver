@@ -230,3 +230,19 @@ test('size limits start off and the saved limits reach the tracker', () => {
   assert.deepEqual(built.maxSizeGb, limits);
   assert.equal(sourceOf(config, 'torrents-csv').maxSizeGb, null);
 });
+
+test('pausing a tracker keeps its settings and account, and leaves it out of the run', () => {
+  const store = createSettingsStore(createRepo(openDb(':memory:')), { base: { ...baseConfig, secretsKey: generateKey() } });
+  const name = 'amigos-share-club';
+  store.save({ sources: { [name]: { enabled: true, rps: 3 } }, secrets: { [`${name}:username`]: 'user', [`${name}:password`]: 'pass' } });
+  const running = () => createSources(store.config()).some((source) => source.name === name);
+  const before = store.config().sources.find((source) => source.name === name);
+
+  store.save({ sources: { [name]: { paused: true } } });
+
+  assert.equal(running(), false);
+  assert.deepEqual(store.config().sources.find((source) => source.name === name), { ...before, paused: true });
+
+  store.save({ sources: { [name]: { paused: false } } });
+  assert.equal(running(), true);
+});

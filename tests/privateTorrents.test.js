@@ -41,7 +41,7 @@ function fakeWorld(hash, { cached = false, freeleech = true, loginRefused = fals
   return { fetch, site, torbox, created: () => torbox.find((call) => call.path === '/torrents/createtorrent')?.body };
 }
 
-async function setup(hash, { alsoPublic = false } = {}) {
+async function setup(hash, { alsoPublic = false, paused = false } = {}) {
   const repo = createRepo(openDb(':memory:'));
   const item = (sourceId) => ({ sourceId, infohash: hash, name: 'Filme 2024 1080p', release: { canonical: 'Filme', title: 'Filme', year: 2024, type: 'movie', season: null, episode: null, resolution: null, source: null, videoCodec: null, audio: [], hdr: [] } });
   repo.savePage(ASC, [item('101')]);
@@ -57,7 +57,7 @@ async function setup(hash, { alsoPublic = false } = {}) {
     },
   });
   store.save({
-    sources: { [ASC]: { enabled: true, freeleechOnly: true, rps: 50 } },
+    sources: { [ASC]: { enabled: true, paused, freeleechOnly: true, rps: 50 } },
     secrets: { [`${ASC}:username`]: 'leo', [`${ASC}:password`]: 'segredo' },
   });
   return buildAuthedServer(repo, { store, admin: { echo: () => {} } });
@@ -141,4 +141,24 @@ test('conta recusada pelo tracker vira erro claro, sem detalhes da conta', async
   });
   assert.ok(!res.body.includes('leo'));
   await app.close();
+});
+
+test('a paused private tracker is not logged into; what is cached still plays', async () => {
+  const [missing, cached] = [nextHash(), nextHash()];
+  const app = await setup(missing, { paused: true });
+  const world = fakeWorld(missing);
+
+  const refused = await play(app, world, missing);
+
+  assert.equal(refused.statusCode, 409);
+  assert.equal(refused.json().code, 'private_paused');
+  assert.deepEqual(world.site, []);
+  assert.equal(world.created(), undefined);
+  await app.close();
+
+  const cachedApp = await setup(cached, { paused: true });
+  const cachedWorld = fakeWorld(cached, { cached: true });
+  assert.equal((await play(cachedApp, cachedWorld, cached)).statusCode, 202);
+  assert.deepEqual(cachedWorld.site, []);
+  await cachedApp.close();
 });

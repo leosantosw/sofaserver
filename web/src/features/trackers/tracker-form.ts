@@ -85,7 +85,7 @@ export const toPatch = (form: TrackerForm): SourcePatch => {
   }
 }
 
-export const toAddPatch = (values: TrackerForm): SourcePatch => ({ ...toPatch(values), enabled: true })
+export const toAddPatch = (values: TrackerForm): SourcePatch => ({ ...toPatch(values), enabled: true, paused: false })
 
 export function toSettingsPatch(name: string, values: TrackerForm, adding: boolean): SettingsPatch {
   const typed = ACCOUNT_FIELDS.filter((field) => values[field]).map((field) => [accountSecret(name, field), values[field] as string])

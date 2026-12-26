@@ -66,6 +66,7 @@ function TrackerHeader({ source, indexed, running, mode }: TrackerViewProps & { 
             <h2 className="truncate text-2xl font-semibold tracking-tight">{adding ? `Adicionar ${source.name}` : source.name}</h2>
             <Badge variant="secondary">{MODE_LABEL[source.mode]}</Badge>
             <AccessBadge access={source.access} />
+            {source.paused && <Badge variant="outline">pausado</Badge>}
             <Hint label={`Abrir ${new URL(source.site).host}`}>
               <Button variant="ghost" size="icon-sm" asChild>
                 <a href={source.site} target="_blank" rel="noopener noreferrer" aria-label={`Abrir o site do ${source.name}`}>
@@ -86,7 +87,7 @@ function TrackerHeader({ source, indexed, running, mode }: TrackerViewProps & { 
         </Hint>
         {!adding && (
           <Hint label={SOURCE_SYNC.hint(source.name)}>
-            <Button type="button" variant="outline" disabled={running} onClick={() => actions.sync([source.name])}>
+            <Button type="button" variant="outline" disabled={running || source.paused} onClick={() => actions.sync([source.name])}>
               <PlayIcon data-icon="inline-start" />
               {SOURCE_SYNC.action}
             </Button>

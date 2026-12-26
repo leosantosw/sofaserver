@@ -136,7 +136,7 @@ async function runSync({ repo, config, log, signal, only, report }) {
   const sources = createSources(config, { signal }).filter(
     (source) => !only?.length || only.includes(source.name)
   );
-  if (!sources.length) log.warn('catálogo', 'nenhum tracker adicionado: não há o que atualizar');
+  if (!sources.length) log.warn('catálogo', 'nenhum tracker ativo: não há o que atualizar');
   const checksCache = Boolean(config.debrid.checkCache);
   const progress = createProgress(report, { sources, cache: checksCache });
 

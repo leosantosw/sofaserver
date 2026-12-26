@@ -95,6 +95,7 @@ export const sourceSchema = z.object({
   access: z.enum(['public', 'private']),
   requiresLogin: z.boolean().optional(),
   enabled: z.boolean(),
+  paused: z.boolean().optional(),
   mode: z.enum(['terms', 'pages']),
   content: contentSchema,
   resolutions: z.array(resolutionSchema).nullish(),

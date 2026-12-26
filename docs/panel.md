@@ -18,6 +18,12 @@ Adding and removing a tracker is the same `enabled` from the configuration: adde
 `enabled: true`, removed is `enabled: false`. Removing does not delete the torrents already
 indexed; that is what *Apagar resultados* is for.
 
+*Pausar* (pause) on a tracker's row is for a temporary stop: `paused: true`. The tracker stays
+in the list, dimmed and tagged *pausado*, with its settings, account and torrents, and
+*Retomar* (resume) brings it back. While paused, no update scans it and it raises no warning; a private
+one is not logged into to play a torrent either, so only its cached torrents play. *Testar*
+still works, since it only runs when asked.
+
 The names on screen are for the user; code, CLI, API and log still use
 `sync` and `enrich`:
 

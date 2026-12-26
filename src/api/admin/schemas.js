@@ -39,6 +39,7 @@ const SOURCE_PATCH = {
       properties: Object.fromEntries(SIZE_LIMIT_KINDS.map((kind) => [kind, sizeLimitGb])),
     },
     freeleechOnly: { type: 'boolean' },
+    paused: { type: 'boolean' },
     terms: {
       type: 'array',
       minItems: 1,
