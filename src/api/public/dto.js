@@ -56,14 +56,18 @@ const titleOf = (row) => row.tmdb_title || row.title;
 // Mesma regra do SQL: sem votacao suficiente, nao ha nota para divulgar.
 const ratingOf = (row, minVotes) => (row.votes >= minVotes ? row.rating : null);
 
-/** O cartao da grade: o minimo para desenhar a capa e o fundo do item em foco. */
+const genresOf = (row) => (row.genres ? row.genres.split(', ') : []);
+
+/** O cartao da grade: o minimo para desenhar a capa e o destaque do item em foco. */
 const toWorkCard = (row, minVotes) => ({
   id: row.id,
   title: titleOf(row),
   year: row.year,
+  genres: genresOf(row),
   poster: image(SIZES.card.poster, row.poster_path),
   backdrop: image(SIZES.card.backdrop, row.backdrop_path),
   logo: image(SIZES.card.logo, row.logo_path),
+  overview: row.overview,
   rating: ratingOf(row, minVotes),
 });
 
@@ -75,7 +79,7 @@ const toWorkDetail = (row, minVotes, torrents, cachedByHash) => ({
   id: row.id,
   title: titleOf(row),
   year: row.year,
-  genres: row.genres ? row.genres.split(', ') : [],
+  genres: genresOf(row),
   poster: image(SIZES.detail.poster, row.poster_path),
   backdrop: image(SIZES.detail.backdrop, row.backdrop_path),
   logo: image(SIZES.detail.logo, row.logo_path),

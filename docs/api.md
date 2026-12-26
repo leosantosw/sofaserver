@@ -167,8 +167,8 @@ at the top. The same rule applies to display and to sorting.
 Today this silences **82 of the 805 visible titles** (10%) — the obscure tail, almost
 all recent releases.
 
-The listing and the detail do not carry the same thing. **In the listing, only the card**
-— the synopsis alone was half the weight of the page:
+The listing and the detail do not carry the same thing. **In the listing, only what the card
+and the focused item need** — votes, trailer and copies stay in the detail:
 
 ```json
 // GET /api/movies  ->  movies[]
@@ -176,9 +176,11 @@ The listing and the detail do not carry the same thing. **In the listing, only t
   "id": 362,
   "title": "Interestelar",
   "year": 2014,
+  "genres": ["Aventura", "Drama", "Ficção científica"],
   "poster": "https://image.tmdb.org/t/p/w185/tR1XVa5bxgdh2bRw2u0DzrgkO2l.jpg",
   "backdrop": "https://image.tmdb.org/t/p/w780/8sNiAPPYU14PUepFNeSNGUTiHW.jpg",
   "logo": "https://image.tmdb.org/t/p/w500/bgXjuxLiDZAsKrKDX2AaoKpVAFz.png",
+  "overview": "As reservas naturais da Terra estão chegando ao fim...",
   "rating": 8.487
 }
 ```
@@ -186,6 +188,9 @@ The listing and the detail do not carry the same thing. **In the listing, only t
 `backdrop` stays in the listing because a client's grid usually swaps the background according to
 the item in focus — it costs ~65 bytes per movie, and the image is only downloaded for the one that
 gets focus.
+
+`genres` and `overview` are in the listing so a client can describe the focused item without one
+request per item. The synopsis is most of the page's weight, and compression absorbs part of it.
 
 `logo` is the work's name drawn as an image (transparent PNG), for a client to show in place of
 the text title over the backdrop. It is null when TMDB has no logo in Portuguese, English or

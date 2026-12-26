@@ -94,7 +94,9 @@ test('a listagem traz so o cartao da grade', async () => {
 
   const [movie] = (await get('/api/movies')).body.movies;
 
-  assert.deepEqual(Object.keys(movie).sort(), ['backdrop', 'id', 'logo', 'poster', 'rating', 'title', 'year']);
+  assert.deepEqual(Object.keys(movie).sort(), ['backdrop', 'genres', 'id', 'logo', 'overview', 'poster', 'rating', 'title', 'year']);
+  assert.equal(movie.overview, 'sinopse');
+  assert.ok(Array.isArray(movie.genres));
   assert.equal(movie.logo, 'https://image.tmdb.org/t/p/w500/logo.png');
   assert.equal(movie.poster, 'https://image.tmdb.org/t/p/w185/p.jpg', 'capa pequena na grade');
   assert.equal(movie.backdrop, null, 'sem backdrop e nulo, nao URL quebrada');
@@ -366,7 +368,8 @@ test('o spec do swagger documenta as quatro rotas do catalogo', async () => {
   const schemas = spec.components.schemas;
   assert.ok(schemas.Movie && schemas.MovieTorrent && schemas.MovieListItem);
   assert.equal('seeders' in schemas.Movie.properties, false);
-  assert.equal('overview' in schemas.MovieListItem.properties, false, 'sinopse so no detalhe');
+  assert.equal('overview' in schemas.MovieListItem.properties, true, 'o destaque da grade usa a sinopse');
+  assert.equal('votes' in schemas.MovieListItem.properties, false, 'votos so no detalhe');
   assert.equal('rating' in schemas.MovieTorrent.properties, false);
 
   // Colunas que so servem para ordenar e filtrar nao podem vazar no spec.

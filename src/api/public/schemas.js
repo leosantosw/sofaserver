@@ -89,10 +89,10 @@ const WORK_FIELDS = {
 };
 
 /**
- * O que a grade de um cliente precisa para desenhar o cartão e o fundo do item em
- * foco -- nada mais. A sinopse sozinha era metade do peso da listagem.
+ * O que a grade de um cliente precisa para desenhar o cartão e o destaque do item em
+ * foco -- nada mais. Votos, trailer e cópias ficam no detalhe.
  */
-const CARD_FIELDS = ['id', 'title', 'year', 'poster', 'backdrop', 'logo', 'rating'];
+const CARD_FIELDS = ['id', 'title', 'year', 'genres', 'poster', 'backdrop', 'logo', 'overview', 'rating'];
 
 const pickFields = (keys) => Object.fromEntries(keys.map((key) => [key, WORK_FIELDS[key]]));
 
