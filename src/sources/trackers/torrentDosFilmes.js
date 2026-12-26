@@ -3,7 +3,7 @@
 const { defineHtmlSource } = require('../html/defineHtmlSource');
 const { cleanPostTitle } = require('../html/postTitle');
 
-const BASE_URL = 'https://torrentdosfilmes2.xyz';
+const BASE_URL = 'https://torrentdosfilmes-v2.xyz';
 
 const isSection = (text) => /^vers[ãa]o\b/i.test(text);
 
