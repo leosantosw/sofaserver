@@ -15,20 +15,18 @@ const nextHash = () => (++hashes).toString(16).padStart(40, 'a');
 const TORRENT_BYTES = Buffer.from('d8:announce3:urle');
 const ASC = 'amigos-share-club';
 
-const pageHtml = (page) => `<html><script data-page="app" type="application/json">${JSON.stringify(page)}</script></html>`;
 const ok = (data) => new Response(JSON.stringify({ success: true, data }), { headers: { 'content-type': 'application/json' } });
 
-function fakeWorld(hash, { cached = false, freeleech = true, loginRefused = false } = {}) {
+function fakeWorld(hash, { cached = false, freeleech = true, keyRefused = false } = {}) {
   const site = [];
   const torbox = [];
   const fetch = async (url, init = {}) => {
     const { host, pathname } = new URL(url);
     if (host === 'amigos-share.club') {
       site.push(pathname);
-      if (pathname === '/login' && !init.method) return new Response(pageHtml({ version: 'v1', props: {} }), { headers: { 'set-cookie': 'XSRF-TOKEN=t; path=/' } });
-      if (pathname === '/login') return new Response(null, { status: 302, headers: { location: `https://amigos-share.club/${loginRefused ? 'login' : 'dashboard'}` } });
-      if (pathname === '/torrents/101/download') return new Response(TORRENT_BYTES, { headers: { 'content-type': 'application/x-bittorrent' } });
-      return new Response(pageHtml({ props: { torrent: { freeleech }, download: { url: '/torrents/101/download', unavailableReason: null } } }));
+      if (keyRefused) return new Response('{}', { status: 401 });
+      if (pathname.includes('/download')) return new Response(TORRENT_BYTES, { headers: { 'content-type': 'application/x-bittorrent' } });
+      return Response.json({ data: { freeleech, download_url: `https://${host}/api/v1/torrents/101/download/7?signature=abc` } });
     }
 
     const path = pathname.replace('/v1/api', '');
@@ -58,7 +56,7 @@ async function setup(hash, { alsoPublic = false, paused = false } = {}) {
   });
   store.save({
     sources: { [ASC]: { enabled: true, paused, freeleechOnly: true, rps: 50 } },
-    secrets: { [`${ASC}:username`]: 'leo', [`${ASC}:password`]: 'segredo' },
+    secrets: { [`${ASC}:apiKey`]: 'asc_segredo' },
   });
   return buildAuthedServer(repo, { store, admin: { echo: () => {} } });
 }
@@ -84,7 +82,7 @@ test('privado fora do cache e em freeleech: manda o .torrent, não o magnet', as
   const form = world.created();
   assert.equal(form.get('magnet'), null);
   assert.deepEqual(Buffer.from(await form.get('file').arrayBuffer()), TORRENT_BYTES);
-  assert.deepEqual(world.site.slice(-2), ['/torrents/101', '/torrents/101/download']);
+  assert.deepEqual(world.site, ['/api/v1/torrents/101', '/api/v1/torrents/101/download/7']);
   await app.close();
 });
 
@@ -128,22 +126,22 @@ test('o mesmo hash num tracker público vai por magnet, sem abrir o privado', as
   await app.close();
 });
 
-test('conta recusada pelo tracker vira erro claro, sem detalhes da conta', async () => {
+test('chave recusada pelo tracker vira erro claro, sem mostrar a chave', async () => {
   const hash = nextHash();
   const app = await setup(hash);
 
-  const res = await play(app, fakeWorld(hash, { loginRefused: true }), hash);
+  const res = await play(app, fakeWorld(hash, { keyRefused: true }), hash);
 
   assert.equal(res.statusCode, 502);
   assert.deepEqual(JSON.parse(res.body), {
-    error: 'Não foi possível entrar no tracker. Confira a conta no painel.',
+    error: 'O tracker recusou a chave de API. Confira a chave no painel.',
     code: 'private_login_failed',
   });
-  assert.ok(!res.body.includes('leo'));
+  assert.ok(!res.body.includes('asc_segredo'));
   await app.close();
 });
 
-test('a paused private tracker is not logged into; what is cached still plays', async () => {
+test('a paused private tracker is not contacted; what is cached still plays', async () => {
   const [missing, cached] = [nextHash(), nextHash()];
   const app = await setup(missing, { paused: true });
   const world = fakeWorld(missing);

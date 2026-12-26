@@ -428,18 +428,18 @@ test('cada tracker diz se é público ou privado', async () => {
   await app.close();
 });
 
-test('o painel grava usuário e senha do tracker e nunca os devolve', async () => {
+test('o painel grava a chave do tracker e nunca a devolve', async () => {
   const { app } = await setupWithSecrets();
 
   const saved = await app.inject({
     method: 'PUT',
     url: '/api/admin/settings',
-    payload: { secrets: { 'amigos-share-club:username': 'leo', 'amigos-share-club:password': 'senha com espaço' } },
+    payload: { secrets: { 'amigos-share-club:apiKey': 'asc_segredo' } },
   });
 
   assert.equal(saved.statusCode, 200);
-  assert.equal(json(saved).secrets['amigos-share-club:password'].source, 'panel');
-  assert.ok(!saved.body.includes('senha com espaço'));
+  assert.equal(json(saved).secrets['amigos-share-club:apiKey'].source, 'panel');
+  assert.ok(!saved.body.includes('asc_segredo'));
   assert.ok(!saved.body.includes('"credentials"'));
   await app.close();
 });

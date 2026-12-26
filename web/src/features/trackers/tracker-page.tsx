@@ -199,7 +199,7 @@ function TrackerFormView({ source, secrets, indexed, running, mode }: TrackerVie
       <form className="pb-28" onSubmit={form.handleSubmit(onSubmit, warnInvalid)}>
         <TrackerHeader source={source} indexed={indexed} running={running} mode={mode} />
         <div className="space-y-6">
-          {source.requiresLogin && <AccountSection source={source} secrets={secrets} />}
+          {source.requiresApiKey && <AccountSection source={source} secrets={secrets} />}
           <FormSection id="geral" title="Geral" description="O que o tracker traz para o catálogo e em que ritmo.">
             <FormField<TrackerForm, 'content'> name="content" label="Conteúdo" description="O que este tracker traz para o catálogo.">
               {({ value, onChange, id }) => (

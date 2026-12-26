@@ -20,17 +20,17 @@ const QUIET_AFTER_DAYS = 7;
 
 const MODULES = new Map(SOURCES.map((source) => [source.name, source]));
 
-const loginSources = () => SOURCES.filter((source) => source.requiresLogin).map((source) => source.name);
+const keyedSources = () => SOURCES.filter((source) => source.requiresApiKey).map((source) => source.name);
 
 /** What each tracker declares in code: the baseline the admin UI overrides. */
 const sourceDefaults = () =>
-  SOURCES.map(({ name, site, access, requiresLogin, rps, terms, pages, stopAfterQuietPages, quietAfterDays, content, resolutions, maxSizeGb, categories, freeleechOnly, rules }) => ({
+  SOURCES.map(({ name, site, access, requiresApiKey, rps, terms, pages, stopAfterQuietPages, quietAfterDays, content, resolutions, maxSizeGb, categories, freeleechOnly, rules }) => ({
     name,
     site,
     access,
-    requiresLogin: Boolean(requiresLogin),
+    requiresApiKey: Boolean(requiresApiKey),
     mode: terms ? 'terms' : 'pages',
-    enabled: !requiresLogin,
+    enabled: !requiresApiKey,
     paused: false,
     rps,
     terms: terms ? [...terms] : null,
@@ -71,4 +71,4 @@ function createTmdbClient(config, { signal } = {}) {
   });
 }
 
-module.exports = { createSources, createTmdbClient, sourceDefaults, loginSources };
+module.exports = { createSources, createTmdbClient, sourceDefaults, keyedSources };

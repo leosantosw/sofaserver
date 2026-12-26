@@ -383,7 +383,7 @@ Always `{ "error": "...", "code": "..." }`:
 | 409 | `private_paused` | private torrent not cached and its tracker is deactivated: *O tracker deste torrent está desativado e ele ainda não está no cache.* |
 | 409 | `private_download_blocked` | the private tracker refused the download, with its reason |
 | 404 | `private_torrent_gone` | the torrent was removed from the private tracker |
-| 502 | `private_login_failed` | the private tracker refused the account saved in the panel |
+| 502 | `private_login_failed` | the private tracker refused the API key saved in the panel |
 | 503 | `private_unavailable` | the private tracker did not answer |
 
 ### Private trackers
@@ -392,7 +392,7 @@ A copy that comes only from a private tracker (`amigos-share-club`) plays the sa
 with no extra field in the request:
 
 1. **Cached on the provider:** added by hash, like any other — no passkey, no ratio spent.
-2. **Not cached:** the server logs into the tracker, opens the torrent's page and, when
+2. **Not cached:** the server asks the tracker's API for the torrent and, when
    *Apenas freeleech* (freeleech only) is on for that tracker, checks that it is **still**
    freeleech. If it is, it downloads the `.torrent` and hands it to the provider, never
    writing it to disk; if not, it answers `409 private_not_freeleech` and nothing reaches the

@@ -9,23 +9,16 @@ import { useSaveSettings } from '@/lib/queries'
 import type { Settings, Source } from '@/lib/schemas'
 
 const ACCOUNT_META: Record<AccountField, SecretMeta> = {
-  username: {
-    label: 'Usuário',
-    hint: 'O mesmo do login no site.',
+  apiKey: {
+    label: 'Chave de API',
+    hint: 'Gerada no site do tracker, em Configurações → Integrações. Fica no servidor, cifrada.',
     missing: { label: 'ausente — sem sincronizar', variant: 'warning' },
-    visible: true,
-  },
-  password: {
-    label: 'Senha',
-    hint: 'Fica no servidor, cifrada. O login é feito a cada execução e a sessão não é guardada.',
-    missing: { label: 'ausente — sem sincronizar', variant: 'warning' },
-    keepSpaces: true,
   },
 }
 
 const DESCRIPTION = {
-  on: 'Tracker privado: sem a sua conta ele não lê nada.',
-  off: 'Tracker privado: defina SECRETS_KEY no .env para guardar usuário e senha.',
+  on: 'Tracker privado: sem a sua chave ele não lê nada.',
+  off: 'Tracker privado: defina SECRETS_KEY no .env para guardar a chave.',
 }
 
 type AccountSectionProps = { source: Source; secrets: Settings['secrets'] }
@@ -37,7 +30,7 @@ export function AccountSection({ source, secrets }: AccountSectionProps) {
   async function onRemove(name: string) {
     const ok = await confirmAction({
       title: 'Remover do painel?',
-      description: `Sem usuário e senha, o ${source.name} para de sincronizar até você cadastrar de novo.`,
+      description: `Sem a chave, o ${source.name} para de sincronizar até você cadastrar outra.`,
       confirmLabel: 'Remover',
     })
     if (ok) save.mutate({ secrets: { [name]: null } }, { onSuccess: () => toast.success('Removido do painel') })

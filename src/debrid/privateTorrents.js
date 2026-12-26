@@ -4,7 +4,7 @@ const { createSources } = require('../sources');
 const { DebridError } = require('./errors');
 
 const ERRORS = {
-  login: ['Não foi possível entrar no tracker. Confira a conta no painel.', 502, 'private_login_failed'],
+  login: ['O tracker recusou a chave de API. Confira a chave no painel.', 502, 'private_login_failed'],
   gone: ['Este torrent foi removido do tracker.', 404, 'private_torrent_gone'],
   not_freeleech: ['Este torrent não está mais em freeleech e ainda não está no cache.', 409, 'private_not_freeleech'],
   unavailable: ['O tracker não respondeu. Tente de novo em instantes.', 503, 'private_unavailable'],

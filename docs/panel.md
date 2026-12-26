@@ -19,9 +19,9 @@ Adding and removing a tracker is the same `enabled` from the configuration: adde
 indexed; that is what *Apagar resultados* is for.
 
 *Desativar* (deactivate) on the tracker's page, next to *Testar*, is for a temporary stop: `paused: true`.
-The tracker stays in the list, in gray and tagged *desativado*, with its settings, account and torrents, and
+The tracker stays in the list, in gray and tagged *desativado*, with its settings, key and torrents, and
 *Ativar* (activate) brings it back. While deactivated, no update scans it and it raises no warning; a private
-one is not logged into to play a torrent either, so only its cached torrents play. *Testar*
+one is not contacted to play a torrent either, so only its cached torrents play. *Testar*
 still works, since it only runs when asked.
 
 The names on screen are for the user; code, CLI, API and log still use
@@ -133,16 +133,16 @@ checked and how many are cached.
 ### Private trackers
 
 A private tracker comes out of the updates until someone adds it. Its page has a *Conta*
-(account) section with the username and the password, required to add it; they are
-secrets, so they need `SECRETS_KEY`, never come back to the screen and never travel with
-the tracker list. *Remover do painel* on either field stops the tracker's sync until they
-are entered again. Where the tracker supports it, *Apenas freeleech* (freeleech only) keeps
+(account) section with the API key, required to add it; it is a
+secret, so it needs `SECRETS_KEY`, never comes back to the screen and never travels with
+the tracker list. *Remover do painel* stops the tracker's sync until a key
+is entered again. Where the tracker supports it, *Apenas freeleech* (freeleech only) keeps
 only torrents whose download does not count against the account's ratio.
 
 ### Secrets
 
 `TMDB_API_KEY`, `ADMIN_TOKEN`, `API_TOKEN` and `TORBOX_API_KEY` can come from `.env` or be
-set through the panel. A private tracker's username and password exist only in the panel.
+set through the panel. A private tracker's API key exists only in the panel.
 The panel's value wins; *Remover do painel* (remove from panel) restores the one from `.env`.
 
 What is saved through the panel goes to the database **encrypted**, with the

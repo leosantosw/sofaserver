@@ -1,7 +1,7 @@
 'use strict';
 
 const { PROVIDERS } = require('../debrid');
-const { loginSources } = require('../sources');
+const { keyedSources } = require('../sources');
 const { SettingsError } = require('./errors');
 
 /** One token per debrid provider, named by the provider itself (e.g. `torboxToken`). */
@@ -18,19 +18,17 @@ const debridSlots = Object.fromEntries(
   ])
 );
 
-const withCredential = (sources, name, field, value) =>
-  sources.map((source) => (source.name === name ? { ...source, credentials: { ...source.credentials, [field]: value } } : source));
+const withApiKey = (sources, name, apiKey) =>
+  sources.map((source) => (source.name === name ? { ...source, credentials: { apiKey } } : source));
 
 const trackerSlots = Object.fromEntries(
-  loginSources().flatMap((name) =>
-    ['username', 'password'].map((field) => [
-      `${name}:${field}`,
-      {
-        read: (config) => config.sources?.find((source) => source.name === name)?.credentials?.[field],
-        apply: (config, value) => ({ ...config, sources: withCredential(config.sources ?? [], name, field, value) }),
-      },
-    ])
-  )
+  keyedSources().map((name) => [
+    `${name}:apiKey`,
+    {
+      read: (config) => config.sources?.find((source) => source.name === name)?.credentials?.apiKey,
+      apply: (config, value) => ({ ...config, sources: withApiKey(config.sources ?? [], name, value) }),
+    },
+  ])
 );
 
 /** Secrets the panel may set, and where each one lands in the config. */

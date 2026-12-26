@@ -93,7 +93,7 @@ export const sourceSchema = z.object({
   name: z.string(),
   site: z.url(),
   access: z.enum(['public', 'private']),
-  requiresLogin: z.boolean().optional(),
+  requiresApiKey: z.boolean().optional(),
   enabled: z.boolean(),
   paused: z.boolean().optional(),
   mode: z.enum(['terms', 'pages']),

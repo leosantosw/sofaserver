@@ -7,7 +7,7 @@ const optionalCount = z.number().int('número inteiro').min(1, 'no mínimo 1').n
 
 const optionalGigabytes = z.number().positive('maior que zero').max(1000, 'no máximo 1000').nullable()
 
-export const ACCOUNT_FIELDS = ['username', 'password'] as const
+export const ACCOUNT_FIELDS = ['apiKey'] as const
 
 export type AccountField = (typeof ACCOUNT_FIELDS)[number]
 
@@ -24,8 +24,7 @@ export const trackerFormSchema = z.object({
   dedupeBySeeders: z.boolean(),
   freeleechOnly: z.boolean().nullable(),
   terms: z.array(z.string().min(3, 'mínimo de 3 caracteres')).nullable(),
-  username: z.string().max(256, 'no máximo 256 caracteres').optional(),
-  password: z.string().max(256, 'no máximo 256 caracteres').optional(),
+  apiKey: z.string().max(256, 'no máximo 256 caracteres').optional(),
 })
 
 export type TrackerForm = z.infer<typeof trackerFormSchema>
@@ -34,14 +33,14 @@ export const accountSecret = (name: string, field: AccountField) => `${name}:${f
 
 type SavedAccount = Record<AccountField, boolean>
 
-const ALL_SAVED: SavedAccount = { username: true, password: true }
+const ALL_SAVED: SavedAccount = { apiKey: true }
 
 export const trackerFormFor = (source: Source, saved: SavedAccount = ALL_SAVED) =>
   trackerFormSchema.superRefine((values, ctx) => {
     if (source.mode === 'terms' && !values.terms?.length) {
       ctx.addIssue({ code: 'custom', path: ['terms'], message: 'informe ao menos um termo' })
     }
-    if (!source.requiresLogin) return
+    if (!source.requiresApiKey) return
     for (const field of ACCOUNT_FIELDS) {
       if (!saved[field] && !values[field]) ctx.addIssue({ code: 'custom', path: [field], message: 'obrigatório' })
     }
@@ -69,12 +68,11 @@ export const toFormValues = (source: Source): TrackerForm => ({
   dedupeBySeeders: source.rules.dedupe === 'seeders',
   freeleechOnly: source.freeleechOnly ?? null,
   terms: source.mode === 'terms' ? [...(source.terms ?? [])] : null,
-  username: '',
-  password: '',
+  apiKey: '',
 })
 
 export const toPatch = (form: TrackerForm): SourcePatch => {
-  const { requireYear, dedupeBySeeders, terms, freeleechOnly, resolutions, maxMovieGb, maxEpisodeGb, maxSeasonGb, username, password, ...values } = form
+  const { requireYear, dedupeBySeeders, terms, freeleechOnly, resolutions, maxMovieGb, maxEpisodeGb, maxSeasonGb, apiKey, ...values } = form
   return {
     ...values,
     resolutions: selectedResolutions(resolutions),

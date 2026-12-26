@@ -24,7 +24,7 @@ const privateTracker: Source = {
   name: 'amigos-share-club',
   site: 'https://amigos-share.club',
   access: 'private',
-  requiresLogin: true,
+  requiresApiKey: true,
   enabled: false,
   freeleechOnly: true,
 }
@@ -59,23 +59,23 @@ describe('formulário do tracker', () => {
     expect(result.error?.issues.map((issue) => issue.message)).toEqual(['informe ao menos um termo'])
   })
 
-  it('tracker privado exige usuário e senha que ainda não foram salvos', () => {
-    const schema = trackerFormFor(privateTracker, { username: true, password: false })
+  it('tracker privado exige a chave que ainda não foi salva', () => {
+    const schema = trackerFormFor(privateTracker, { apiKey: false })
 
     const result = schema.safeParse(toFormValues(privateTracker))
 
-    expect(result.error?.issues.map((issue) => issue.path.join('.'))).toEqual(['password'])
-    expect(schema.safeParse({ ...toFormValues(privateTracker), password: 'senha' }).success).toBe(true)
+    expect(result.error?.issues.map((issue) => issue.path.join('.'))).toEqual(['apiKey'])
+    expect(schema.safeParse({ ...toFormValues(privateTracker), apiKey: 'asc_chave' }).success).toBe(true)
   })
 
-  it('usuário e senha vão como segredos, fora do patch do tracker', () => {
-    const values = { ...toFormValues(privateTracker), username: 'leo', password: ' com espaço ' }
+  it('a chave vai como segredo, fora do patch do tracker', () => {
+    const values = { ...toFormValues(privateTracker), apiKey: 'asc_chave' }
 
     const patch = toSettingsPatch(privateTracker.name, values, true)
 
-    expect(patch.secrets).toEqual({ 'amigos-share-club:username': 'leo', 'amigos-share-club:password': ' com espaço ' })
+    expect(patch.secrets).toEqual({ 'amigos-share-club:apiKey': 'asc_chave' })
     expect(patch.sources?.['amigos-share-club']).toMatchObject({ enabled: true, freeleechOnly: true })
-    expect(JSON.stringify(patch.sources)).not.toContain('leo')
+    expect(JSON.stringify(patch.sources)).not.toContain('asc_chave')
   })
 
   it('sem nada digitado, não mexe nos segredos', () => {

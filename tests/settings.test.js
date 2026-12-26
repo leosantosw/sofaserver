@@ -100,8 +100,7 @@ test('a view diz de onde vem o segredo, nunca o valor', () => {
     adminToken: { source: 'env', error: null },
     apiToken: { source: null, error: null },
     torboxToken: { source: null, error: null },
-    'amigos-share-club:username': { source: null, error: null },
-    'amigos-share-club:password': { source: null, error: null },
+    'amigos-share-club:apiKey': { source: null, error: null },
   });
   assert.ok(!JSON.stringify(view).includes('chave-do-painel-123'));
   assert.ok(!JSON.stringify(view).includes('token-do-env-000000'));
@@ -160,22 +159,22 @@ test('tracker privado nasce fora das atualizações, até alguém adicionar', ()
   const source = sourceOf(store.config(), 'amigos-share-club');
 
   assert.equal(source.enabled, false);
-  assert.equal(source.requiresLogin, true);
+  assert.equal(source.requiresApiKey, true);
   assert.equal(source.access, 'private');
 });
 
-test('usuário e senha do tracker são gravados cifrados e só chegam ao tracker', () => {
+test('a chave do tracker é gravada cifrada e só chega ao tracker', () => {
   const { repo, store } = setup();
 
-  store.save({ secrets: { 'amigos-share-club:username': 'leo', 'amigos-share-club:password': 's3nha secreta' } });
+  store.save({ secrets: { 'amigos-share-club:apiKey': 'asc_s3creta' } });
 
-  assert.deepEqual(sourceOf(store.config(), 'amigos-share-club').credentials, { username: 'leo', password: 's3nha secreta' });
-  assert.ok(!JSON.stringify(rawSecrets(repo)).includes('s3nha'), 'no banco só vai o texto cifrado');
+  assert.deepEqual(sourceOf(store.config(), 'amigos-share-club').credentials, { apiKey: 'asc_s3creta' });
+  assert.ok(!JSON.stringify(rawSecrets(repo)).includes('s3creta'), 'no banco só vai o texto cifrado');
 
   const view = store.view();
-  assert.equal(view.secrets['amigos-share-club:password'].source, 'panel');
+  assert.equal(view.secrets['amigos-share-club:apiKey'].source, 'panel');
   assert.ok(view.sources.every((source) => !('credentials' in source)), 'a lista de trackers do painel nunca leva as credenciais');
-  assert.ok(!JSON.stringify(view).includes('s3nha'));
+  assert.ok(!JSON.stringify(view).includes('s3creta'));
 });
 
 test('apenas freeleech só vale para o tracker que suporta', () => {
@@ -231,10 +230,10 @@ test('size limits start off and the saved limits reach the tracker', () => {
   assert.equal(sourceOf(config, 'torrents-csv').maxSizeGb, null);
 });
 
-test('pausing a tracker keeps its settings and account, and leaves it out of the run', () => {
+test('pausing a tracker keeps its settings and key, and leaves it out of the run', () => {
   const store = createSettingsStore(createRepo(openDb(':memory:')), { base: { ...baseConfig, secretsKey: generateKey() } });
   const name = 'amigos-share-club';
-  store.save({ sources: { [name]: { enabled: true, rps: 3 } }, secrets: { [`${name}:username`]: 'user', [`${name}:password`]: 'pass' } });
+  store.save({ sources: { [name]: { enabled: true, rps: 3 } }, secrets: { [`${name}:apiKey`]: 'asc_chave' } });
   const running = () => createSources(store.config()).some((source) => source.name === name);
   const before = store.config().sources.find((source) => source.name === name);
 

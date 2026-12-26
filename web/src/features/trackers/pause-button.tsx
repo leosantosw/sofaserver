@@ -14,7 +14,7 @@ export function PauseButton({ source }: { source: Source }) {
     save.mutate({ sources: { [name]: { paused: !paused } } }, { onSuccess: () => toast.success(paused ? `${name} ativado` : `${name} desativado`) })
 
   return (
-    <Hint label={paused ? 'Volta a buscar neste tracker' : 'Para de buscar neste tracker, sem perder configurações, conta nem torrents'}>
+    <Hint label={paused ? 'Volta a buscar neste tracker' : 'Para de buscar neste tracker, sem perder configurações, chave nem torrents'}>
       <Button type="button" variant="outline" disabled={save.isPending} onClick={toggle}>
         {paused ? <PowerIcon data-icon="inline-start" /> : <PowerOffIcon data-icon="inline-start" />}
         {paused ? 'Ativar' : 'Desativar'}
