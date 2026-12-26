@@ -72,4 +72,6 @@ const progressOf = (torrent) => ({
   state: torrent.download_state ?? null,
 });
 
-module.exports = { videosOf, pickVideo, toFile, listed, isFinished, isReady, hasFailed, progressOf };
+const pathsOf = (files = []) => files.map((file) => ({ id: file.id, path: pathOf(file) }));
+
+module.exports = { videosOf, pathsOf, pickVideo, toFile, listed, isFinished, isReady, hasFailed, progressOf };

@@ -3,7 +3,8 @@
 const { DebridError } = require('../errors');
 const { magnetOf } = require('../../lib/infohash');
 const { createTorboxApi } = require('./api');
-const { videosOf, pickVideo, toFile, listed, isReady, hasFailed, progressOf } = require('./files');
+const { pickSubtitles } = require('../subtitles');
+const { videosOf, pathsOf, pickVideo, toFile, listed, isReady, hasFailed, progressOf } = require('./files');
 const recentlyAdded = require('./recent');
 
 // A cached torrent becomes ready within a second of being added; wait that
@@ -34,6 +35,12 @@ function create({ token, timeoutMs, fetch, wait = sleep, recent = recentlyAdded.
     return torrent;
   }
 
+  async function linkSubtitles(torrent, video, pack) {
+    const picked = pickSubtitles(pathsOf(torrent.files), video, { pack });
+    const links = await Promise.allSettled(picked.map(({ id }) => api.requestLink(torrent.id, id)));
+    return picked.map((subtitle, index) => ({ ...subtitle, url: links[index].value })).filter(({ url }) => url);
+  }
+
   async function describe(torrent, want) {
     if (hasFailed(torrent)) return { status: 'failed', reason: 'provider_failed', state: torrent.download_state };
     if (!isReady(torrent)) return progressOf(torrent);
@@ -45,8 +52,11 @@ function create({ token, timeoutMs, fetch, wait = sleep, recent = recentlyAdded.
     const chosen = pickVideo(videos, want);
     if (!chosen) return { status: 'failed', reason: 'episode_not_found', ...files };
 
-    const url = await api.requestLink(torrent.id, chosen.id);
-    return { status: 'ready', url, file: toFile(chosen), ...files };
+    const [url, subtitles] = await Promise.all([
+      api.requestLink(torrent.id, chosen.id),
+      linkSubtitles(torrent, chosen, videos.length > 1),
+    ]);
+    return { status: 'ready', url, file: toFile(chosen), subtitles, ...files };
   }
 
   async function waitUntilReady(torrentId) {

@@ -310,7 +310,7 @@ The `hash` is the `infohash` of a copy, which comes in the title's detail (40-ch
 
 | `status` | Final? | Carries |
 |---|---|---|
-| `ready` | yes | `url`, `file` (`id`, `name`, `size`, `season`, `episode`); `files` in a pack |
+| `ready` | yes | `url`, `file` (`id`, `name`, `size`, `season`, `episode`), `subtitles`; `files` in a pack |
 | `downloading` | no | `progress`, `eta`, `state` |
 | `queued` | no | all TorBox slots are taken; try the `POST` again later |
 | `failed` | yes | `reason`: `no_video`, `provider_failed` or `episode_not_found` |
@@ -334,6 +334,22 @@ in a `Temporada 2` folder). The client chooses like this:
 | an episode the pack does not have | `failed` with `episode_not_found`, and `files` to choose from |
 
 On `GET`, `season` and `episode` go in the query: `/api/debrid/torrents/:hash?season=2&episode=5`.
+
+### Subtitles
+
+`ready` also carries `subtitles`: the `.srt` and `.vtt` files that came in the torrent, each with
+its own link. It is empty when there are none. Tracks embedded in the video are not listed; the
+client's player finds those.
+
+```json
+{ "id": 3, "name": "Filme.pt-BR.srt", "url": "https://...", "language": "pt-br", "format": "srt", "forced": false, "hearingImpaired": false }
+```
+
+- A file named after the video comes first, then Portuguese, then English. One per language, at
+  most four; a full subtitle beats a forced one.
+- In a pack, only the ones of the chosen episode.
+- `language` is read from the file name and is null when the name does not say.
+- A subtitle whose link the provider refuses is left out: it never stops the video.
 
 ### The link is never stored
 

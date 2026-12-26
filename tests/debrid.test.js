@@ -81,6 +81,17 @@ test('em cache: adiciona e ja devolve o link do video, na primeira chamada', asy
     status: 'ready',
     url: 'https://cdn.torbox.app/link-novo',
     file: { id: 2, name: 'Filme.2024.1080p.mkv', size: 9000, season: null, episode: null },
+    subtitles: [
+      {
+        id: 3,
+        name: 'Filme.srt',
+        url: 'https://cdn.torbox.app/link-novo',
+        language: null,
+        format: 'srt',
+        forced: false,
+        hearingImpaired: false,
+      },
+    ],
     cached: true,
   });
 
@@ -134,7 +145,7 @@ test('ja na conta: nao adiciona de novo', async () => {
 test('cada consulta de um torrent pronto gera um link novo', async () => {
   let n = 0;
   const { debrid } = provider({
-    '/torrents/mylist': [torrent()],
+    '/torrents/mylist': [torrent({ files: FILES.slice(0, 2) })],
     '/torrents/requestdl': () => ({ data: `https://cdn.torbox.app/link-${++n}` }),
   });
 

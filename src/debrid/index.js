@@ -8,7 +8,7 @@ const { DebridError } = require('./errors');
  *
  * Contract: { id, label, secret, create({ token, timeoutMs }) -> { resolve, status, remove, checkCached } }
  * where resolve/status/remove take a lowercase hex infohash and return
- *   { status: 'ready', url, file } | { status: 'downloading', progress, eta, state }
+ *   { status: 'ready', url, file, subtitles } | { status: 'downloading', progress, eta, state }
  *   | { status: 'queued' } | { status: 'failed', reason }
  * and checkCached(hashes) returns { [hash]: boolean } without adding anything.
  * resolve also takes `{ torrentFile }`: for a private torrent, an async function

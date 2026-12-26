@@ -24,6 +24,19 @@ const FILE = {
   },
 };
 
+const SUBTITLE = {
+  type: 'object',
+  properties: {
+    id: { type: 'integer' },
+    name: { type: 'string', description: 'Nome do arquivo.' },
+    url: { type: 'string', description: 'Link direto do arquivo. Expira como o do vídeo.' },
+    language: { type: ['string', 'null'], description: 'Idioma lido do nome do arquivo.', examples: ['pt-br'] },
+    format: { type: 'string', enum: ['srt', 'vtt'] },
+    forced: { type: 'boolean', description: 'Traduz só as falas em outro idioma.' },
+    hearingImpaired: { type: 'boolean', description: 'Descreve também os sons.' },
+  },
+};
+
 const STATUS = {
   type: 'object',
   description:
@@ -33,6 +46,11 @@ const STATUS = {
     status: { type: 'string', enum: ['ready', 'downloading', 'queued', 'failed'] },
     url: { type: 'string', description: 'Link direto do vídeo no CDN do provedor. Só em `ready`.' },
     file: { ...FILE, description: 'O vídeo do link. `season`/`episode` saem do nome do arquivo.' },
+    subtitles: {
+      type: 'array',
+      items: SUBTITLE,
+      description: 'Legendas em arquivo que vieram no torrent, uma por idioma e no máximo quatro. As embutidas no vídeo não aparecem aqui. Só em `ready`.',
+    },
     files: {
       type: 'array',
       items: FILE,
