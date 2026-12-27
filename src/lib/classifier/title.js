@@ -50,6 +50,17 @@ const TITLE_END_RE = new RegExp(
   'i'
 );
 
+const LONE_ARTICLE_RE = /^\s*(?:an?|the|os?|as|uma?|uns|umas)\s*$/i;
+const PLAIN_WORD_RE = /^(?:complet[oa]|season|temporada|dual|dublad[oa]|legendad[oa]|web)$/i;
+
+function titleEnd(text) {
+  for (const match of text.matchAll(new RegExp(TITLE_END_RE, 'gi'))) {
+    const wordInTitle = PLAIN_WORD_RE.test(match[0]) && LONE_ARTICLE_RE.test(text.slice(0, match.index));
+    if (!wordInTitle) return match.index;
+  }
+  return -1;
+}
+
 function removeNoise(raw) {
   return String(raw ?? '')
     .replace(LEADING_JUNK_RE, ' ')
@@ -75,7 +86,7 @@ function trimEdges(text) {
 
 function extractTitle(raw) {
   const text = readable(removeNoise(raw));
-  const cut = text.search(TITLE_END_RE);
+  const cut = titleEnd(text);
   const head = trimEdges(cut > 0 ? text.slice(0, cut) : text);
 
   const episodeMatch = head.match(ANIME_EPISODE_RE);

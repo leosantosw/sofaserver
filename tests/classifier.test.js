@@ -63,6 +63,25 @@ test('reconhece serie nas tres formas de temporada', () => {
 
 const pick = (r) => [r.type, r.season, r.episode];
 
+test('a release word that belongs to the title does not cut it', () => {
+  const titles = [
+    ['A Season of Promises. BAIXARAPIDO.COM-.WEB-DL.1080P.MKV.5.1.-DUBLADO-DUAL-AUDIO-.A.Season.of.Promises.2026.1080p.WEB-DL', 'A Season of Promises'],
+    ['Um Completo Desconhecido - Legendado. HIDRATORRENTS.ORG..MKV.A.Complete.Unknown.2024.1080p.WEB-DL', 'Um Completo Desconhecido'],
+  ];
+  for (const [raw, title] of titles) assert.equal(classify(raw).title, title, raw);
+});
+
+test('a release word after the title still ends it', () => {
+  const titles = [
+    ['Jumbo - Completo. HIDRATORRENTS.ORG..MKV.Jumbo.2025.1080p.WEB-DL.x264.DUAL.5.1', 'Jumbo'],
+    ['Chapolin Colorado Completo Dublado TVRip', 'Chapolin Colorado'],
+    ['Friends Season 3 1080p BluRay', 'Friends'],
+    ['MF Ghost 2nd Season 1080p WEB-DL', 'MF Ghost 2nd'],
+    ['Friends Temporada 3 1080p BluRay', 'Friends'],
+  ];
+  for (const [raw, title] of titles) assert.equal(classify(raw).title, title, raw);
+});
+
 test('normaliza o titulo num padrao', () => {
   assert.equal(
     classify('Procurando Nemo 2003 Dublado 720p BRrip x264').canonical,

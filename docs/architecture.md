@@ -326,6 +326,9 @@ www.UIndex.org  -  The Warning Live (2025) 2160p 4K WEB 5.1-WORLD
   -> One Piece E1168 1080p HEVC
 ```
 
+The title ends at the first release marker, except when it is a plain word such as `completo` or
+`season` with only an article before it: there it belongs to the title (`Um Completo Desconhecido`).
+
 ## redes-torrents
 
 The second tracker, with the opposite format to the first: **an HTML catalog, no API**.
