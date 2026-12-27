@@ -484,7 +484,7 @@ src/
 │  │  ├─ dto.js              database row -> payload
 │  │  ├─ schemas.js          JSON schemas (validation + serialization + Swagger)
 │  │  └─ docs.js             Swagger UI at /api/docs
-│  ├─ debrid/                client routes: request, check and remove
+│  ├─ debrid/                client routes: request, check and remove; viewer.js finds the viewer's address
 │  │  ├─ index.js            auth, no-store and errors with code
 │  │  └─ schemas.js          hash validation + Swagger
 │  └─ admin/                 panel API

@@ -375,6 +375,12 @@ The `hash` is the `infohash` of a copy, which comes in the title's detail (40-ch
 The `POST` is idempotent: a torrent already in the account is only described, not
 added again.
 
+### Which CDN delivers the video
+
+TorBox picks the CDN by the address that asks for the link, which would be this server's.
+So the link is requested with the viewer's public IPv4 (`CF-Connecting-IP`, or the connection's
+address). A private address or IPv6 is not sent.
+
 ### Movie, episode and pack
 
 With a single video in the torrent — a movie or a standalone episode —, it is that one, with or without

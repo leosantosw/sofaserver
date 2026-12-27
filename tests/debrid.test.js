@@ -330,6 +330,29 @@ test('rota: ready da 200, downloading da 202, e nada fica em cache', async () =>
   await app.close();
 });
 
+test('rota: o link e pedido para o endereco publico de quem assiste', async () => {
+  const app = await setupApi();
+  const askedFor = async (headers) => {
+    const fake = fakeTorbox({ '/torrents/mylist': [torrent()], '/torrents/requestdl': 'https://cdn.torbox.app/x' });
+    for (const request of [
+      { method: 'POST', url: '/api/debrid/torrents', payload: { hash: HASH } },
+      { url: `/api/debrid/torrents/${HASH}` },
+    ]) {
+      assert.equal((await withFetch(fake, () => app.inject({ ...request, headers }))).statusCode, 200);
+    }
+    const links = fake.called('/requestdl');
+    assert.equal(links.length, 4, 'video e legenda, nas duas rotas');
+    return [...new Set(links.map(({ url }) => url.searchParams.get('user_ip')))];
+  };
+
+  assert.deepEqual(await askedFor({ 'cf-connecting-ip': '8.8.8.8' }), ['8.8.8.8']);
+  assert.deepEqual(await askedFor({}), [null], 'localhost nao serve para escolher a CDN');
+  for (const ip of ['192.168.0.2', '10.1.2.3', '172.20.0.1', '100.64.0.1', '2001:db8::1', 'abc']) {
+    assert.deepEqual(await askedFor({ 'cf-connecting-ip': ip }), [null], ip);
+  }
+  await app.close();
+});
+
 test('rota: remover devolve removed', async () => {
   const app = await setupApi();
   const res = await withFetch(

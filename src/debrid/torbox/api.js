@@ -20,7 +20,7 @@ function toError(status, payload) {
  * Authorization header -- except `requestdl`, which only takes it as `token`
  * in the query. Neither URL nor token ever leaves this module in an error.
  */
-function createTorboxApi({ token, timeoutMs = 20000, fetch = globalThis.fetch }) {
+function createTorboxApi({ token, viewerIp = null, timeoutMs = 20000, fetch = globalThis.fetch }) {
   async function call(method, path, { query = {}, form, json, tokenInQuery = false } = {}) {
     const url = new URL(BASE_URL + path);
     for (const [key, value] of Object.entries(query)) url.searchParams.set(key, String(value));
@@ -73,7 +73,7 @@ function createTorboxApi({ token, timeoutMs = 20000, fetch = globalThis.fetch })
     /** A fresh CDN link. It expires, so it is requested on every call and never stored. */
     requestLink: (torrentId, fileId) =>
       call('GET', '/torrents/requestdl', {
-        query: { torrent_id: torrentId, file_id: fileId, zip_link: false, redirect: false },
+        query: { torrent_id: torrentId, file_id: fileId, zip_link: false, redirect: false, ...(viewerIp && { user_ip: viewerIp }) },
         tokenInQuery: true,
       }),
 

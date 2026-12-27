@@ -21,8 +21,8 @@ function refusedAsMissing(err) {
   throw err;
 }
 
-function create({ token, timeoutMs, fetch, wait = sleep, recent = recentlyAdded.shared }) {
-  const api = createTorboxApi({ token, timeoutMs, fetch });
+function create({ token, viewerIp, timeoutMs, fetch, wait = sleep, recent = recentlyAdded.shared }) {
+  const api = createTorboxApi({ token, viewerIp, timeoutMs, fetch });
 
   async function findTorrent(hash) {
     const listed = await api.findByHash(hash);

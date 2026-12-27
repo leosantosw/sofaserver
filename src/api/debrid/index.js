@@ -5,6 +5,7 @@ const { createPrivateTorrents } = require('../../debrid/privateTorrents');
 const { normalizeInfohash } = require('../../lib/infohash');
 const { authorize } = require('../auth');
 const { allowApps } = require('../cors');
+const { viewerIpOf } = require('./viewer');
 const { RESOLVE, STATUS_ROUTE, REMOVE } = require('./schemas');
 
 const FINAL = new Set(['ready', 'failed']);
@@ -15,7 +16,7 @@ const FINAL = new Set(['ready', 'failed']);
  * every call asks the provider for a fresh one.
  */
 async function registerDebridApi(api, { repo, store, log }) {
-  const debrid = () => createDebrid(store.config());
+  const debrid = (request) => createDebrid(store.config(), { viewerIp: viewerIpOf(request) });
   const torrentFileFor = createPrivateTorrents({ repo, store, log });
   const hashOf = (request) => normalizeInfohash(request.body?.hash ?? request.params.hash);
   const wantOf = (request) => {
@@ -37,13 +38,13 @@ async function registerDebridApi(api, { repo, store, log }) {
 
   api.post('/torrents', { schema: RESOLVE }, async (request, reply) => {
     const hash = hashOf(request);
-    const result = await debrid().resolve(hash, wantOf(request), { torrentFile: torrentFileFor(hash) });
+    const result = await debrid(request).resolve(hash, wantOf(request), { torrentFile: torrentFileFor(hash) });
     return reply.code(FINAL.has(result.status) ? 200 : 202).send(result);
   });
 
-  api.get('/torrents/:hash', { schema: STATUS_ROUTE }, async (request) => debrid().status(hashOf(request), wantOf(request)));
+  api.get('/torrents/:hash', { schema: STATUS_ROUTE }, async (request) => debrid(request).status(hashOf(request), wantOf(request)));
 
-  api.delete('/torrents/:hash', { schema: REMOVE }, async (request) => debrid().remove(hashOf(request)));
+  api.delete('/torrents/:hash', { schema: REMOVE }, async (request) => debrid(request).remove(hashOf(request)));
 }
 
 module.exports = { registerDebridApi };

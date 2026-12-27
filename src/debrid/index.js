@@ -6,13 +6,14 @@ const { DebridError } = require('./errors');
  * Debrid providers. To add one: create its folder with the same contract and
  * list it here, plus its token in `config.debrid.tokens`.
  *
- * Contract: { id, label, secret, create({ token, timeoutMs }) -> { resolve, status, remove, checkCached } }
+ * Contract: { id, label, secret, create({ token, timeoutMs, viewerIp }) -> { resolve, status, remove, checkCached } }
  * where resolve/status/remove take a lowercase hex infohash and return
  *   { status: 'ready', url, file, subtitles } | { status: 'downloading', progress, eta, state }
  *   | { status: 'queued' } | { status: 'failed', reason }
  * and checkCached(hashes) returns { [hash]: boolean } without adding anything.
  * resolve also takes `{ torrentFile }`: for a private torrent, an async function
  * giving the .torrent bytes, called only when the hash is not cached.
+ * `viewerIp` is the viewer's public IPv4 or null, for a provider that picks the CDN by it.
  * `cacheBatch` is how many hashes one checkCached call takes; a provider
  * without a cache lookup leaves it out and the cache check is skipped.
  */
