@@ -113,9 +113,11 @@ function createTmdb({ getJson, apiKey, language }) {
     );
   }
 
+  const tvdbId = async (id) => (await getJson(url(`/3/tv/${id}/external_ids`))).tvdb_id ?? null;
+
   const candidates = async (type, query) => (await find(type, query)).sort(byPopularity);
 
-  return { search, lookup, findByImdb, candidates };
+  return { search, lookup, findByImdb, candidates, tvdbId };
 }
 
 module.exports = { createTmdb, pickMatch, pickSeries, pickTrailer, pickLogo, toCandidate, COLLECTION_RE };

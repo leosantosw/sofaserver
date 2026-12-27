@@ -85,6 +85,16 @@ CREATE TABLE IF NOT EXISTS debrid_cache (
   PRIMARY KEY (provider, infohash)
 );
 
+-- Where the intro and the credits of an episode are: one row per episode, overwritten when it expires.
+CREATE TABLE IF NOT EXISTS episode_segments (
+  tmdb_id    INTEGER NOT NULL,
+  season     INTEGER NOT NULL,
+  episode    INTEGER NOT NULL,
+  segments   TEXT NOT NULL,
+  checked_at INTEGER NOT NULL,
+  PRIMARY KEY (tmdb_id, season, episode)
+);
+
 CREATE INDEX IF NOT EXISTS ix_item_created ON item (created_unix DESC);
 CREATE INDEX IF NOT EXISTS ix_item_seeders ON item (seeders DESC);
 CREATE INDEX IF NOT EXISTS ix_item_title   ON item (title);

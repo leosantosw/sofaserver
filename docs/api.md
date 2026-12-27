@@ -30,6 +30,7 @@ GET /api/movies/:id/similar   movies with the same genres (?limit=12&cached=true
 
 GET /api/series        list series
 GET /api/series/:id    one series
+GET /api/series/:id/segments   where the intro and the credits of an episode are (?season=1&episode=2)
 
 GET /api/search          search movies and series together (?q=, ?genre=)
 GET /api/search/genres   genre shortcuts for the search screen
@@ -290,6 +291,7 @@ two have no way to diverge.
 | `api/public/docs.js` | OpenAPI metadata and the page at `/api/docs` |
 | `api/public/listings.js` | keeps the home rows ready and rebuilds them when the database changes |
 | `api/public/similar.js` | picks titles by shared genres, rating and year |
+| `api/public/segments.js` | the intro and credits route |
 | `api/public/catalog.js` | routes for `/api/movies` and `/api/series`, each one bound to its schema |
 | `api/public/dto.js` | database row → payload (image URLs, size, rating) |
 
@@ -301,6 +303,26 @@ test for key existence.
 
 Adding a filter is one line in `LIST_QUERY`, plus the `WHERE` in
 `db/works.js`. The documentation follows on its own.
+
+## Intro and credits
+
+`GET /api/series/:id/segments?season=1&episode=2` answers in seconds, for the player's
+skip buttons:
+
+```json
+{ "intro": { "start": 10.2, "end": 100.4 }, "credits": { "start": 1330, "end": null }, "duration": 1397 }
+```
+
+The times come from [TheIntroDB](https://theintrodb.org), a community database that needs no key to be read. It is
+asked only when an episode is played, never by the update job, and the answer goes to the
+`episode_segments` table: 30 days when both are marked, 1 day when one is missing (new episodes are
+marked in their first days). If it does not answer, the old times are used, or `null`.
+
+- The lookup uses the TVDB id, which TMDB provides: in anime the torrents follow the TVDB seasons,
+  while TMDB often has a single one. Without a TMDB key it falls back to the TMDB id.
+- Bad marks are dropped (`segments/pick.js`): an intro under 10 s, over 5 min or in the second half,
+  and credits before the last quarter of the episode.
+- `credits.end` is `null` when they run to the end. A number means there is a scene afterwards.
 
 ## Debrid (TorBox)
 

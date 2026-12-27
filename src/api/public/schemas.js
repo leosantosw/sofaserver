@@ -352,6 +352,51 @@ const catalogRoutes = (kind, singular, plural) => ({
   },
 });
 
+const moment = (description, extra = {}) => ({ type: 'number', description, ...extra });
+
+const SEGMENTS = {
+  tags: [TAGS.catalogo],
+  summary: 'Diz onde ficam a abertura e os créditos de um episódio',
+  description:
+    'Os tempos, em segundos, vêm da base comunitária TheIntroDB e ficam guardados: 30 dias quando há ' +
+    'abertura e créditos, 1 dia quando falta algum. O que ninguém marcou, ou veio com um tempo ' +
+    'impossível, volta `null`. Se a base não responder, vale o que já estava guardado.',
+  params: ID_PARAM,
+  querystring: {
+    type: 'object',
+    additionalProperties: false,
+    properties: {
+      season: { type: 'integer', minimum: 0, description: 'Temporada.', examples: [1] },
+      episode: { type: 'integer', minimum: 1, description: 'Episódio.', examples: [2] },
+    },
+    required: ['season', 'episode'],
+  },
+  response: {
+    200: {
+      type: 'object',
+      properties: {
+        intro: {
+          type: ['object', 'null'],
+          properties: { start: moment('Início da abertura.'), end: moment('Fim da abertura.') },
+          required: ['start', 'end'],
+        },
+        credits: {
+          type: ['object', 'null'],
+          properties: {
+            start: moment('Início dos créditos.'),
+            end: moment('Fim dos créditos; `null` quando vão até o fim do episódio.', { type: ['number', 'null'] }),
+          },
+          required: ['start', 'end'],
+        },
+        duration: moment('Duração do vídeo em que os tempos foram marcados.', { type: ['number', 'null'] }),
+      },
+      required: ['intro', 'credits', 'duration'],
+    },
+    400: { $ref: 'BadRequest#' },
+    404: { $ref: 'NotFound#' },
+  },
+};
+
 const CATEGORIES = {
   tags: [TAGS.catalogo],
   summary: 'Lista as categorias',
@@ -547,4 +592,4 @@ const SEARCH_GENRES = {
   },
 };
 
-module.exports = { SHARED, TAGS, HEALTH, STATS, CATEGORIES, SEARCH, SEARCH_GENRES, catalogRoutes };
+module.exports = { SHARED, TAGS, HEALTH, STATS, CATEGORIES, SEGMENTS, SEARCH, SEARCH_GENRES, catalogRoutes };

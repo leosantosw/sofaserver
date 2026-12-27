@@ -499,6 +499,10 @@ src/
 │     ├─ index.js            resolve, status, remove
 │     ├─ api.js              HTTP calls to TorBox
 │     └─ files.js            which file is the video; TorBox status -> ours
+├─ segments/                intro and credits of an episode
+│  ├─ index.js               kept answer or a new lookup
+│  ├─ theIntroDb.js          HTTP call to TheIntroDB
+│  └─ pick.js                which mark is valid (pure functions)
 ├─ job/
 │  ├─ checkSource.js         checks a tracker's 1st page, without writing
 │  ├─ pipeline.js            sync + enrich + cache check, used by the CLI and the panel
@@ -515,6 +519,7 @@ src/
 │  ├─ items.js               item table: writes, rules and cleanup per tracker
 │  ├─ works.js               work table: work, enrichment and API reads
 │  ├─ debridCache.js         debrid_cache table: cached or not per provider and infohash, overwritten
+│  ├─ episodeSegments.js     episode_segments table: intro and credits per episode, overwritten
 │  ├─ settings.js            setting table: what was saved in the panel
 │  └─ state.js               app_state table: operational state, one row per key, overwritten
 ├─ lib/
