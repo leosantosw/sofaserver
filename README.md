@@ -124,9 +124,8 @@ Issues and pull requests are welcome. Before opening a PR, run `npm test` and
 
 ## Disclaimer
 
-This project indexes **public metadata** about torrents. It does not host or
-distribute any file. Respect copyright and the terms of the indexed sites;
-whoever runs the server is responsible for how it is used.
+This server is only an indexer. It does not store or distribute any video.
+Whoever runs it is responsible for how it is used.
 
 This product uses the TMDB API but is not endorsed or certified by TMDB.
 

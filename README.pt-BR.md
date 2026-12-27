@@ -124,9 +124,8 @@ Issues e pull requests são bem-vindos. Antes de abrir um PR, rode `npm test` e
 
 ## Aviso
 
-Este projeto indexa **metadados públicos** de torrents. Ele não hospeda nem
-distribui nenhum arquivo. Respeite os direitos autorais e os termos de uso dos
-sites indexados; o uso é de responsabilidade de quem roda o servidor.
+Este servidor é só um indexador. Ele não armazena nem distribui nenhum vídeo.
+Quem o executa é responsável pelo uso que faz dele.
 
 Este produto usa a API da TMDB, mas não é endossado nem certificado pela TMDB.
 
