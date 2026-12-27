@@ -5,6 +5,7 @@ const { pickMatch } = require('./movie');
 const { pickSeries, titlesOf, withoutFranchise } = require('./series');
 const { pickTrailer } = require('./trailer');
 const { pickLogo } = require('./logo');
+const { toSeason, toCast } = require('./extras');
 
 const BASE_URL = 'https://api.themoviedb.org';
 
@@ -115,9 +116,17 @@ function createTmdb({ getJson, apiKey, language }) {
 
   const tvdbId = async (id) => (await getJson(url(`/3/tv/${id}/external_ids`))).tvdb_id ?? null;
 
+  async function season(id, number) {
+    const request = url(`/3/tv/${id}/season/${number}`);
+    request.searchParams.set('append_to_response', 'credits');
+    return toSeason(await getJson(request));
+  }
+
+  const movieCast = async (id) => toCast(await getJson(url(`/3/movie/${id}/credits`)));
+
   const candidates = async (type, query) => (await find(type, query)).sort(byPopularity);
 
-  return { search, lookup, findByImdb, candidates, tvdbId };
+  return { search, lookup, findByImdb, candidates, tvdbId, season, movieCast };
 }
 
 module.exports = { createTmdb, pickMatch, pickSeries, pickTrailer, pickLogo, toCandidate, COLLECTION_RE };

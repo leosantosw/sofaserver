@@ -5,13 +5,14 @@ const { registerCatalogs } = require('./catalog');
 const { registerCategories } = require('./categories');
 const { createListings } = require('./listings');
 const { registerSegments } = require('./segments');
+const { registerExtras } = require('./extras');
 const { registerSearch } = require('./search');
 const { authorize } = require('../auth');
 const { cacheActive } = require('../../debrid');
 const { allowApps } = require('../cors');
 
 /** The read-only API: service routes, the movie and series catalogs and the search. */
-async function registerPublicApi(api, { repo, store, cacheStatus, segments }) {
+async function registerPublicApi(api, { repo, store, cacheStatus, segments, extras }) {
   await allowApps(api);
 
   // Cache it, but ask every time: the ETag turns an unchanged catalog into a 304.
@@ -34,6 +35,7 @@ async function registerPublicApi(api, { repo, store, cacheStatus, segments }) {
     registerCategories(scoped, { store, listings });
     registerCatalogs(scoped, { repo, store, cacheStatus, listings });
     registerSegments(scoped, { repo, segments });
+    registerExtras(scoped, { repo, extras });
     registerSearch(scoped, { repo, store });
   });
 }

@@ -7,6 +7,7 @@ const etag = require('@fastify/etag');
 const { createSettingsStore } = require('../settings');
 const { createCacheStatus } = require('../debrid/cacheStatus');
 const { createSegments } = require('../segments');
+const { createExtras } = require('../extras');
 const { createFeed } = require('../lib/feed');
 const { createLogger, consoleSink } = require('../lib/logger');
 const { SHARED } = require('./public/schemas');
@@ -25,7 +26,7 @@ const API_PREFIX = '/api';
  * Responses go out compressed (br/gzip) and with an ETag, so a client that
  * already has the page gets an empty 304 until the catalog changes.
  *
- * `options.store` replaces the settings store and `options.segments` the intro lookup (tests); `options.admin` goes to
+ * `options.store` replaces the settings store and `options.segments` the intro lookup and `options.extras` the episodes and cast (tests); `options.admin` goes to
  * the admin panel: token, echo and job overrides.
  */
 async function buildServer(repo, options = {}) {
@@ -39,7 +40,8 @@ async function buildServer(repo, options = {}) {
   });
   const cacheStatus = createCacheStatus({ store, log, onAnswers: (provider, answers) => repo.saveCacheAnswers(provider, answers) });
   const segments = options.segments ?? createSegments({ repo, store, log });
-  const deps = { repo, store, feed, log, cacheStatus, segments };
+  const extras = options.extras ?? createExtras({ store, log });
+  const deps = { repo, store, feed, log, cacheStatus, segments, extras };
 
   await app.register(compress);
   await app.register(etag);

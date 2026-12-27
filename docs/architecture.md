@@ -499,6 +499,7 @@ src/
 │     ├─ index.js            resolve, status, remove
 │     ├─ api.js              HTTP calls to TorBox
 │     └─ files.js            which file is the video; TorBox status -> ours
+├─ extras/                  episodes and cast of a season, cast of a movie, from TMDB, kept in memory
 ├─ segments/                intro and credits of an episode
 │  ├─ index.js               kept answer or a new lookup
 │  ├─ theIntroDb.js          HTTP call to TheIntroDB
@@ -537,7 +538,7 @@ src/
 │  ├─ sizeLimit.js           the largest movie, episode or season a tracker keeps
 │  ├─ trackers/              one file per tracker (torrentsCsv, redesTorrents, comando, torrentDosFilmes)
 │  ├─ html/                  template for HTML trackers (defineHtmlSource, selectors, post title)
-│  └─ tmdb/                  search and match: candidate, movie, series, trailer, logo
+│  └─ tmdb/                  search and match: candidate, movie, series, extras, trailer, logo
 ```
 
 The panel lives outside `src/`, in its own app:

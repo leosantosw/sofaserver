@@ -90,4 +90,11 @@ const toWorkDetail = (row, minVotes, torrents, cachedByHash) => ({
   torrents: torrents.map((torrent) => toTorrent(torrent, cachedByHash)),
 });
 
-module.exports = { toWorkCard, toWorkDetail };
+const STILL_SIZE = 'w500';
+const ACTOR_SIZE = 'w185';
+
+const episodeOf = ({ stillPath, ...episode }) => ({ ...episode, still: image(STILL_SIZE, stillPath) });
+
+const actorOf = ({ photoPath, ...actor }) => ({ ...actor, photo: image(ACTOR_SIZE, photoPath) });
+
+module.exports = { toWorkCard, toWorkDetail, episodeOf, actorOf };

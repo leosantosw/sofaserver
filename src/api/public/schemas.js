@@ -397,6 +397,76 @@ const SEGMENTS = {
   },
 };
 
+const nullable = (type, description) => ({ type: [type, 'null'], description });
+
+const CAST = {
+  type: 'array',
+  description: 'Elenco principal, na ordem da TMDB, até 12 pessoas.',
+  items: {
+    type: 'object',
+    properties: {
+      name: { type: 'string', description: 'Quem atua.' },
+      character: nullable('string', 'Personagem.'),
+      photo: nullable('string', 'Foto de quem atua.'),
+    },
+    required: ['name', 'character', 'photo'],
+  },
+};
+
+const MOVIE_CAST = {
+  tags: [TAGS.catalogo],
+  summary: 'Traz o elenco principal de um filme',
+  description: 'Vem da TMDB e fica 12 h em memória. Sem chave da TMDB ou sem resposta dela, volta vazio.',
+  params: ID_PARAM,
+  response: {
+    200: { type: 'object', properties: { cast: CAST }, required: ['cast'] },
+    400: { $ref: 'BadRequest#' },
+    404: { $ref: 'NotFound#' },
+  },
+};
+
+const EPISODES = {
+  tags: [TAGS.catalogo],
+  summary: 'Traz os episódios (nome, foto, sinopse, duração) e o elenco de uma temporada',
+  description:
+    'Vem da TMDB e fica 12 h em memória. É a lista da temporada inteira, não só do que tem cópia. ' +
+    'Sem chave da TMDB, sem resposta dela ou sem a temporada lá, as duas listas voltam vazias.',
+  params: ID_PARAM,
+  querystring: {
+    type: 'object',
+    additionalProperties: false,
+    properties: { season: { type: 'integer', minimum: 0, description: 'Temporada.', examples: [1] } },
+    required: ['season'],
+  },
+  response: {
+    200: {
+      type: 'object',
+      properties: {
+        season: { type: 'integer', description: 'Temporada pedida.' },
+        episodes: {
+          type: 'array',
+          items: {
+            type: 'object',
+            properties: {
+              episode: { type: 'integer', description: 'Número do episódio.' },
+              title: nullable('string', 'Nome; `null` quando a TMDB só tem "Episódio N".'),
+              overview: nullable('string', 'Sinopse.'),
+              still: nullable('string', 'Foto do episódio.'),
+              minutes: nullable('integer', 'Duração em minutos.'),
+              airDate: nullable('string', 'Estreia, em AAAA-MM-DD.'),
+            },
+            required: ['episode', 'title', 'overview', 'still', 'minutes', 'airDate'],
+          },
+        },
+        cast: CAST,
+      },
+      required: ['season', 'episodes', 'cast'],
+    },
+    400: { $ref: 'BadRequest#' },
+    404: { $ref: 'NotFound#' },
+  },
+};
+
 const CATEGORIES = {
   tags: [TAGS.catalogo],
   summary: 'Lista as categorias',
@@ -592,4 +662,4 @@ const SEARCH_GENRES = {
   },
 };
 
-module.exports = { SHARED, TAGS, HEALTH, STATS, CATEGORIES, SEGMENTS, SEARCH, SEARCH_GENRES, catalogRoutes };
+module.exports = { SHARED, TAGS, HEALTH, STATS, CATEGORIES, SEGMENTS, EPISODES, MOVIE_CAST, SEARCH, SEARCH_GENRES, catalogRoutes };

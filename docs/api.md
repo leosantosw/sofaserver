@@ -31,6 +31,8 @@ GET /api/movies/:id/similar   movies with the same genres (?limit=12&cached=true
 GET /api/series        list series
 GET /api/series/:id    one series
 GET /api/series/:id/segments   where the intro and the credits of an episode are (?season=1&episode=2)
+GET /api/movies/:id/cast       main cast of a movie
+GET /api/series/:id/episodes   a season's episodes (name, photo, overview, length) and cast (?season=1)
 
 GET /api/search          search movies and series together (?q=, ?genre=)
 GET /api/search/genres   genre shortcuts for the search screen
@@ -292,6 +294,7 @@ two have no way to diverge.
 | `api/public/listings.js` | keeps the home rows ready and rebuilds them when the database changes |
 | `api/public/similar.js` | picks titles by shared genres, rating and year |
 | `api/public/segments.js` | the intro and credits route |
+| `api/public/extras.js` | the routes with the episodes and cast of a season, and the cast of a movie |
 | `api/public/catalog.js` | routes for `/api/movies` and `/api/series`, each one bound to its schema |
 | `api/public/dto.js` | database row → payload (image URLs, size, rating) |
 
@@ -323,6 +326,20 @@ marked in their first days). If it does not answer, the old times are used, or `
 - Bad marks are dropped (`segments/pick.js`): an intro under 10 s, over 5 min or in the second half,
   and credits before the last quarter of the episode.
 - `credits.end` is `null` when they run to the end. A number means there is a scene afterwards.
+
+## Episodes and cast of a season
+
+`GET /api/series/:id/episodes?season=1` lists the whole season as TMDB knows it, with its main cast (up to 12), for the page of a series:
+
+```json
+{ "season": 1, "episodes": [{ "episode": 1, "title": "Piloto", "overview": "…", "still": "https://image.tmdb.org/t/p/w500/….jpg", "minutes": 24, "airDate": "2026-01-10" }],
+  "cast": [{ "name": "…", "character": "…", "photo": "https://image.tmdb.org/t/p/w185/….jpg" }] }
+```
+
+- Episodes and cast come in a single TMDB request, made only when a season is opened, and stay 12 h in memory (`extras/index.js`), never in the database.
+- `GET /api/movies/:id/cast` answers `{ "cast": […] }` in the same shape, for a movie.
+- It includes episodes without any copy: crossing it with `torrents` is up to the client.
+- `title` is `null` when TMDB only has "Episódio N". Without a key, an answer or the season, both lists are empty.
 
 ## Debrid (TorBox)
 
