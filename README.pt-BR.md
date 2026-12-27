@@ -31,6 +31,28 @@ de filmes e séries pronto para qualquer app — um app de TV, por exemplo.**
   cada execução com log ao vivo e guarda segredos cifrados.
 - **Sem banco externo:** usa o SQLite embutido do Node.
 
+## Como as peças se encaixam
+
+O tracker-indexer é o servidor. O app que mostra o catálogo na TV é o
+**[Sofáflix](https://github.com/leosantosw/sofaflix)**, feito para TVs LG (webOS).
+
+```mermaid
+flowchart LR
+  trackers["Trackers"] -->|torrents| server["<b>tracker-indexer</b>"]
+  tmdb["TMDB"] -->|capas e sinopses| server
+  server <-->|link do vídeo| debrid["TorBox"]
+  server -->|catálogo pela API| app["<b>Sofáflix</b><br>TV LG"]
+  debrid -->|vídeo| app
+```
+
+| Projeto | Papel | Onde roda |
+|---|---|---|
+| **tracker-indexer** (este) | monta o catálogo, guarda as chaves e consegue o link do vídeo | no seu computador ou num servidor |
+| [Sofáflix](https://github.com/leosantosw/sofaflix) | mostra o catálogo e toca o vídeo | na TV LG, ou no navegador |
+
+O app precisa deste servidor; o servidor funciona sozinho, com qualquer cliente
+que use a [API](docs/api.md).
+
 ## Começando
 
 Requer **Node.js 22+**.
@@ -47,11 +69,28 @@ npm run keygen            # cole a SECRETS_KEY gerada no .env
 npm run serve             # API em :3000/api, painel em :3000/admin
 ```
 
-No primeiro acesso a **<http://localhost:3000/admin>** você cria o token do
-painel. De lá dá para adicionar trackers, cadastrar a `TMDB_API_KEY` (gratuita
-em [themoviedb.org](https://www.themoviedb.org/settings/api)) e rodar a
-primeira atualização. A API fica documentada em
-**<http://localhost:3000/api/docs>**.
+Depois, abra o painel em **<http://localhost:3000/admin>**:
+
+1. **Primeiro acesso:** crie o token do painel.
+2. ***Configurações → TMDB*:** cole a `TMDB_API_KEY`, gratuita em
+   [themoviedb.org](https://www.themoviedb.org/settings/api), para ter capas e sinopses.
+3. ***Configurações → Debrid*:** cole o token da TorBox. Sem ele o catálogo
+   funciona, mas nada toca.
+4. ***Configurações → Acesso*:** gere o `API_TOKEN`. Sem ele a API não responde a
+   nenhum app.
+5. ***Trackers*:** escolha os que você quer e rode *Atualizar catálogo*.
+
+A API fica documentada em **<http://localhost:3000/api/docs>**.
+
+### Assistindo na TV
+
+Com o catálogo pronto, instale o [Sofáflix](https://github.com/leosantosw/sofaflix#começando)
+e preencha o `.env` dele:
+
+```bash
+VITE_API_URL=http://192.168.0.10:3000   # IP deste servidor na sua rede, não localhost
+VITE_API_TOKEN=                         # o API_TOKEN do passo 4
+```
 
 Todas as variáveis de ambiente são opcionais; veja o
 [guia de configuração](docs/configuration.md).

@@ -32,6 +32,28 @@ movie and TV show catalog ready for any app — a TV app, for example.**
   with a live log and keep secrets encrypted.
 - **No external database:** runs on Node's built-in SQLite.
 
+## How the pieces fit together
+
+tracker-indexer is the server. The app that shows the catalog on the TV is
+**[Sofáflix](https://github.com/leosantosw/sofaflix)**, made for LG TVs (webOS).
+
+```mermaid
+flowchart LR
+  trackers["Trackers"] -->|torrents| server["<b>tracker-indexer</b>"]
+  tmdb["TMDB"] -->|posters and overviews| server
+  server <-->|video link| debrid["TorBox"]
+  server -->|catalog over the API| app["<b>Sofáflix</b><br>LG TV"]
+  debrid -->|video| app
+```
+
+| Project | Role | Runs on |
+|---|---|---|
+| **tracker-indexer** (this one) | builds the catalog, keeps the keys and gets the video link | your computer or a server |
+| [Sofáflix](https://github.com/leosantosw/sofaflix) | shows the catalog and plays the video | the LG TV, or the browser |
+
+The app needs this server; the server works on its own, with any client that
+uses the [API](docs/api.md).
+
 ## Getting started
 
 Requires **Node.js 22+**.
@@ -48,10 +70,28 @@ npm run keygen            # paste the generated SECRETS_KEY into .env
 npm run serve             # API on :3000/api, panel on :3000/admin
 ```
 
-On your first visit to **<http://localhost:3000/admin>** you create the panel
-token. From there you can add trackers, set the `TMDB_API_KEY` (free at
-[themoviedb.org](https://www.themoviedb.org/settings/api)) and run the first
-update. The API is documented at **<http://localhost:3000/api/docs>**.
+Then open the panel at **<http://localhost:3000/admin>** (it is in Portuguese):
+
+1. **First visit:** create the panel token.
+2. ***Configurações → TMDB*:** paste the `TMDB_API_KEY`, free at
+   [themoviedb.org](https://www.themoviedb.org/settings/api), for posters and overviews.
+3. ***Configurações → Debrid*:** paste your TorBox token. Without it the catalog
+   works, but nothing plays.
+4. ***Configurações → Acesso*:** generate the `API_TOKEN`. Without it the API does
+   not answer any app.
+5. ***Trackers*:** choose the ones you want and run *Atualizar catálogo* (update the catalog).
+
+The API is documented at **<http://localhost:3000/api/docs>**.
+
+### Watching on the TV
+
+With the catalog ready, install [Sofáflix](https://github.com/leosantosw/sofaflix#começando)
+and fill in its `.env`:
+
+```bash
+VITE_API_URL=http://192.168.0.10:3000   # this server's IP on your network, not localhost
+VITE_API_TOKEN=                         # the API_TOKEN from step 4
+```
 
 The trackers it ships with are Brazilian, so the catalog and the panel are in
 Brazilian Portuguese. Every environment variable is optional; see the
