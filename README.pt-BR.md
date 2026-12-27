@@ -1,8 +1,8 @@
 <div align="center">
 
-<img src="web/public/logo.png" alt="tracker-indexer" width="96" height="96">
+<img src="web/public/logo.png" alt="Sofáserver" width="96" height="96">
 
-# tracker-indexer
+# Sofáserver
 
 **Indexa trackers de torrent, casa cada título com a TMDB e entrega um catálogo
 de filmes e séries pronto para qualquer app — um app de TV, por exemplo.**
@@ -33,12 +33,12 @@ de filmes e séries pronto para qualquer app — um app de TV, por exemplo.**
 
 ## Como as peças se encaixam
 
-O tracker-indexer é o servidor. O app que mostra o catálogo na TV é o
+O Sofáserver é o servidor. O app que mostra o catálogo na TV é o
 **[Sofáflix](https://github.com/leosantosw/sofaflix)**, feito para TVs LG (webOS).
 
 ```mermaid
 flowchart LR
-  trackers["Trackers"] -->|torrents| server["<b>tracker-indexer</b>"]
+  trackers["Trackers"] -->|torrents| server["<b>Sofáserver</b>"]
   tmdb["TMDB"] -->|capas e sinopses| server
   server <-->|link do vídeo| debrid["TorBox"]
   server -->|catálogo pela API| app["<b>Sofáflix</b><br>TV LG"]
@@ -47,7 +47,7 @@ flowchart LR
 
 | Projeto | Papel | Onde roda |
 |---|---|---|
-| **tracker-indexer** (este) | monta o catálogo, guarda as chaves e consegue o link do vídeo | no seu computador ou num servidor |
+| **Sofáserver** (este) | monta o catálogo, guarda as chaves e consegue o link do vídeo | no seu computador ou num servidor |
 | [Sofáflix](https://github.com/leosantosw/sofaflix) | mostra o catálogo e toca o vídeo | na TV LG, ou no navegador |
 
 O app precisa deste servidor; o servidor funciona sozinho, com qualquer cliente
@@ -58,8 +58,8 @@ que use a [API](docs/api.md).
 Requer **Node.js 22+**.
 
 ```bash
-git clone https://github.com/leosantosw/tracker-indexer.git
-cd tracker-indexer
+git clone https://github.com/leosantosw/sofaserver.git
+cd sofaserver
 npm install
 npm run build             # compila o painel
 

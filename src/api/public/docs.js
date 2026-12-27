@@ -32,7 +32,7 @@ async function registerDocs(app, routePrefix) {
     openapi: {
       openapi: '3.1.0',
       info: {
-        title: 'tracker-indexer',
+        title: 'Sofáserver',
         description: DESCRIPTION,
         version,
       },

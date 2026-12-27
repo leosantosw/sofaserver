@@ -51,8 +51,8 @@ export function AppHeader({ job, settings }: { job?: JobStatus; settings?: Setti
         <Link to={paths.dashboard} className="flex items-center gap-2.5" title="Painel">
           <img src="/admin/logo.png" alt="" width={40} height={40} className="size-10 shrink-0 dark:rounded-xl dark:bg-zinc-100 dark:p-1" />
           <h1 className="font-brand text-xl leading-none font-black tracking-tight">
-            <span className="text-foreground">tracker-</span>
-            <span className="text-brand">indexer</span>
+            <span className="text-foreground">Sofá</span>
+            <span className="text-brand">server</span>
           </h1>
         </Link>
 

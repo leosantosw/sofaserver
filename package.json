@@ -1,5 +1,5 @@
 {
-  "name": "tracker-indexer",
+  "name": "sofaserver",
   "version": "0.1.0",
   "private": true,
   "description": "Job de indexacao incremental de trackers + API de consulta",
