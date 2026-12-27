@@ -231,13 +231,13 @@ limit:
 
 | Field | What | Listing | Detail |
 |---|---|---|---|
-| `poster` | vertical cover | `w185` | `w342` |
-| `backdrop` | horizontal, for background and banner | `w780` | `w1280` |
+| `poster` | vertical cover | `w342` | `w342` |
+| `backdrop` | horizontal, for background and banner | `w1280` | `w1280` |
 | `logo` | the title drawn as a transparent PNG | `w500` | `w500` |
 
-A client's grid calls for a small image; the open item screen, a larger one. On a client, the
-images weigh much more than the JSON: 50 covers add up to around a megabyte, against
-~3.6 KB for the compressed page. Load the covers as they come into view.
+The listing uses the same sizes as the detail, sharp on a 1080p TV: the focused title fills
+the whole background. The images weigh much more than the JSON, so load the covers as they come
+into view.
 
 The database stores only the path (`/abc.jpg`); the DTO builds the URL, with the
 `SIZES` table in `api/public/dto.js`. Changing a size is one line, with no reprocessing

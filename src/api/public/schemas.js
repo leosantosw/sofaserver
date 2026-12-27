@@ -52,15 +52,15 @@ const WORK_FIELDS = {
   },
   poster: {
     type: ['string', 'null'],
-    description: 'Capa vertical, URL direta do CDN da TMDB: `w185` na listagem, `w342` no detalhe.',
-    examples: ['https://image.tmdb.org/t/p/w185/nBNZadXqJSdt05SHLqgT0HuC5Gm.jpg'],
+    description: 'Capa vertical, URL direta do CDN da TMDB, em `w342`.',
+    examples: ['https://image.tmdb.org/t/p/w342/nBNZadXqJSdt05SHLqgT0HuC5Gm.jpg'],
   },
   backdrop: {
     type: ['string', 'null'],
     description:
-      'Imagem horizontal, para fundo e banner: `w780` na listagem, `w1280` no detalhe. ' +
+      'Imagem horizontal, para fundo e banner, em `w1280`. ' +
       'Nula com mais frequência que a capa.',
-    examples: ['https://image.tmdb.org/t/p/w780/xJHokMbljvjADYdit5fK5VQsXEG.jpg'],
+    examples: ['https://image.tmdb.org/t/p/w1280/xJHokMbljvjADYdit5fK5VQsXEG.jpg'],
   },
   logo: {
     type: ['string', 'null'],
@@ -298,6 +298,15 @@ const ID_PARAM = {
   required: ['id'],
 };
 
+const SIMILAR_QUERY = {
+  type: 'object',
+  additionalProperties: false,
+  properties: {
+    limit: { type: 'integer', minimum: 1, maximum: 50, default: 12, description: 'Quantos títulos trazer.' },
+    cached: CACHED_FILTER,
+  },
+};
+
 /** As duas rotas de um tipo. `kind` e o nome do schema: Movie ou Series. */
 const catalogRoutes = (kind, singular, plural) => ({
   list: {
@@ -324,6 +333,22 @@ const catalogRoutes = (kind, singular, plural) => ({
       `Responde 404 quando o id não existe ou quando não é ${singular}.`,
     params: ID_PARAM,
     response: { 200: { $ref: `${kind}#` }, 404: { $ref: 'NotFound#' } },
+  },
+  similar: {
+    tags: [TAGS.catalogo],
+    summary: `Lista ${plural} parecidos`,
+    description:
+      'Do mesmo catálogo, por gêneros em comum; entre iguais, a melhor nota e o ano mais próximo vêm antes. ' +
+      'Lista vazia quando a obra não tem gênero.',
+    params: ID_PARAM,
+    querystring: SIMILAR_QUERY,
+    response: {
+      200: {
+        type: 'object',
+        properties: { [kind === 'Movie' ? 'movies' : 'series']: { type: 'array', items: { $ref: `${kind}ListItem#` } } },
+      },
+      404: { $ref: 'NotFound#' },
+    },
   },
 });
 

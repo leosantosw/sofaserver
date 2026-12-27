@@ -452,8 +452,8 @@ test('o que o enrich grava e o que a API mostra em /movies', async () => {
 
   // So a obra que casou entra na listagem, com o titulo da TMDB.
   assert.deepEqual(movies.map((m) => m.title), ['Com Capa: O Filme']);
-  assert.equal(movies[0].poster, 'https://image.tmdb.org/t/p/w185/p.jpg');
-  assert.equal(movies[0].backdrop, 'https://image.tmdb.org/t/p/w780/b.jpg');
+  assert.equal(movies[0].poster, 'https://image.tmdb.org/t/p/w342/p.jpg');
+  assert.equal(movies[0].backdrop, 'https://image.tmdb.org/t/p/w1280/b.jpg');
   assert.equal(movies[0].rating, 8.1);
 
   const detalhe = JSON.parse((await app.inject({ url: `/api/movies/${movies[0].id}` })).payload);

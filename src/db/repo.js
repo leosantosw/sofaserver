@@ -7,6 +7,7 @@ const { createSearch } = require('./search');
 const { createUnmatched } = require('./unmatched');
 const { createState } = require('./state');
 const { createDebridCache } = require('./debridCache');
+const { createDataVersion } = require('./dataVersion');
 
 /**
  * Uma fachada sobre as duas entidades: `item` e a copia que veio do tracker,
@@ -20,6 +21,7 @@ const createRepo = (db) => ({
   ...createUnmatched(db),
   ...createState(db),
   ...createDebridCache(db),
+  dataVersion: createDataVersion(db),
 });
 
 module.exports = { createRepo };

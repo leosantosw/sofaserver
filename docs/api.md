@@ -26,6 +26,7 @@ GET /api/stats
 GET /api/categories    the home screen rows (with the first movies, if you want; ?type=series for series)
 GET /api/movies        list movies     (grid card, one row per movie)
 GET /api/movies/:id    one movie       (everything, with the copies inside)
+GET /api/movies/:id/similar   movies with the same genres (?limit=12&cached=true; same for series)
 
 GET /api/series        list series
 GET /api/series/:id    one series
@@ -192,8 +193,8 @@ and the focused item need** — votes, trailer and copies stay in the detail:
   "title": "Interestelar",
   "year": 2014,
   "genres": ["Aventura", "Drama", "Ficção científica"],
-  "poster": "https://image.tmdb.org/t/p/w185/tR1XVa5bxgdh2bRw2u0DzrgkO2l.jpg",
-  "backdrop": "https://image.tmdb.org/t/p/w780/8sNiAPPYU14PUepFNeSNGUTiHW.jpg",
+  "poster": "https://image.tmdb.org/t/p/w342/tR1XVa5bxgdh2bRw2u0DzrgkO2l.jpg",
+  "backdrop": "https://image.tmdb.org/t/p/w1280/8sNiAPPYU14PUepFNeSNGUTiHW.jpg",
   "logo": "https://image.tmdb.org/t/p/w500/bgXjuxLiDZAsKrKDX2AaoKpVAFz.png",
   "overview": "As reservas naturais da Terra estão chegando ao fim...",
   "rating": 8.487
@@ -287,6 +288,8 @@ two have no way to diverge.
 |---|---|
 | `api/public/schemas.js` | JSON schemas: filters, titles, copies and responses |
 | `api/public/docs.js` | OpenAPI metadata and the page at `/api/docs` |
+| `api/public/listings.js` | keeps the home rows ready and rebuilds them when the database changes |
+| `api/public/similar.js` | picks titles by shared genres, rating and year |
 | `api/public/catalog.js` | routes for `/api/movies` and `/api/series`, each one bound to its schema |
 | `api/public/dto.js` | database row → payload (image URLs, size, rating) |
 

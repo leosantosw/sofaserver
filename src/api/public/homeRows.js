@@ -109,4 +109,4 @@ const KNOWN_IDS = new Set([
   ...GENRE_ROWS.map(({ id }) => `genero-${id}`),
 ]);
 
-module.exports = { buildHomeRows, KNOWN_IDS };
+module.exports = { buildHomeRows, weightedRating, releaseYear, KINDS, KNOWN_IDS };

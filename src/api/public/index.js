@@ -3,6 +3,7 @@
 const { HEALTH, STATS } = require('./schemas');
 const { registerCatalogs } = require('./catalog');
 const { registerCategories } = require('./categories');
+const { createListings } = require('./listings');
 const { registerSearch } = require('./search');
 const { authorize } = require('../auth');
 const { cacheActive } = require('../../debrid');
@@ -28,8 +29,9 @@ async function registerPublicApi(api, { repo, store, cacheStatus }) {
       tmdb: { configured: Boolean(store.config().tmdb.apiKey) },
     }));
 
-    registerCategories(scoped, { repo, store });
-    registerCatalogs(scoped, { repo, store, cacheStatus });
+    const listings = createListings(repo);
+    registerCategories(scoped, { store, listings });
+    registerCatalogs(scoped, { repo, store, cacheStatus, listings });
     registerSearch(scoped, { repo, store });
   });
 }

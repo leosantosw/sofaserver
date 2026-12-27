@@ -2,7 +2,6 @@
 
 const { catalogRoutes } = require('./schemas');
 const { toWorkCard, toWorkDetail } = require('./dto');
-const { findCategory } = require('./categories');
 const { normalizeInfohash } = require('../../lib/infohash');
 
 const CATALOGS = [
@@ -24,7 +23,7 @@ const CATALOGS = [
  * As duas rotas de um tipo. O tipo vem da rota, nunca da query: /movies so
  * responde por filme, inclusive no 404 de um id que existe mas e serie.
  */
-function registerCatalog(app, { repo, store, cacheStatus }, { path, type, key, schema }) {
+function registerCatalog(app, { repo, store, cacheStatus, listings }, { path, type, key, schema }) {
   const notFound = (reply) => reply.code(404).send({ error: 'obra nao encontrada' });
   const minVotes = () => store.config().tmdb.minVotes;
   const provider = () => store.config().debrid.provider;
@@ -36,7 +35,7 @@ function registerCatalog(app, { repo, store, cacheStatus }, { path, type, key, s
     const options = { minVotes: votes, cached: cached ?? null, provider: provider() };
 
     if (id) {
-      const category = findCategory(repo, type, id, { ...options, all: query.all });
+      const category = listings.category(type, id, { ...options, all: query.all });
       if (!category) return reply.code(404).send({ error: 'categoria nao encontrada' });
       const { page, limit } = query;
       const total = category.works.length;
@@ -58,6 +57,14 @@ function registerCatalog(app, { repo, store, cacheStatus }, { path, type, key, s
       total,
       pages: Math.ceil(total / limit),
     };
+  });
+
+  app.get(`${path}/:id/similar`, { schema: schema.similar }, async (request, reply) => {
+    const found = repo.getWork(request.params.id, type);
+    if (!found) return notFound(reply);
+    const { limit, cached = null } = request.query;
+    const works = listings.similar(found, { cached, provider: provider(), limit });
+    return { [key]: works.map((work) => toWorkCard(work, minVotes())) };
   });
 
   app.get(`${path}/:id`, { schema: schema.detail }, async (request, reply) => {

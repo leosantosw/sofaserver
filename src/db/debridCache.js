@@ -3,6 +3,8 @@
 const { now } = require('./items');
 const { transaction } = require('./index');
 
+const REFRESH_AFTER_S = 3600;
+
 const PENDING = `
   SELECT DISTINCT i.infohash FROM item i
   LEFT JOIN debrid_cache c ON c.provider = @provider AND c.infohash = i.infohash
@@ -19,6 +21,7 @@ const SAVE = `
   INSERT INTO debrid_cache (provider, infohash, cached, checked_at)
   VALUES (@provider, @infohash, @cached, @checkedAt)
   ON CONFLICT (provider, infohash) DO UPDATE SET cached = excluded.cached, checked_at = excluded.checked_at
+  WHERE debrid_cache.cached <> excluded.cached OR debrid_cache.checked_at < excluded.checked_at - ${REFRESH_AFTER_S}
 `;
 
 const FORGET_ORPHANS = `

@@ -98,7 +98,7 @@ test('a listagem traz so o cartao da grade', async () => {
   assert.equal(movie.overview, 'sinopse');
   assert.ok(Array.isArray(movie.genres));
   assert.equal(movie.logo, 'https://image.tmdb.org/t/p/w500/logo.png');
-  assert.equal(movie.poster, 'https://image.tmdb.org/t/p/w185/p.jpg', 'capa pequena na grade');
+  assert.equal(movie.poster, 'https://image.tmdb.org/t/p/w342/p.jpg', 'capa da grade');
   assert.equal(movie.backdrop, null, 'sem backdrop e nulo, nao URL quebrada');
   assert.equal(movie.rating, 8.1);
   db.close();

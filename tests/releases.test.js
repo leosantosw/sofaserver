@@ -5,7 +5,7 @@ const assert = require('node:assert');
 
 const { openDb } = require('../src/db');
 const { createRepo } = require('../src/db/repo');
-const { listCategories } = require('../src/api/public/categories');
+const { createListings } = require('../src/api/public/listings');
 const { classify } = require('../src/lib/classifier');
 const { buildAuthedServer } = require('./authed');
 
@@ -21,7 +21,7 @@ function addWork(repo, { title, type = 'movie', releaseDate }) {
 
 const newRepo = () => createRepo(openDb(':memory:'));
 const letters = (n) => String.fromCharCode(65 + Math.floor(n / 26), 65 + (n % 26));
-const releasesOf = (repo, type, date) => listCategories(repo, type, { minVotes: 10, now: new Date(date) }).find((row) => row.id === 'lancamentos');
+const releasesOf = (repo, type, date) => createListings(repo).categories(type, { minVotes: 10, now: new Date(date) }).find((row) => row.id === 'lancamentos');
 
 function fillYear(repo, year, count) {
   for (let i = 0; i < count; i++) addWork(repo, { title: `Filme ${letters(i)} De${year}`, releaseDate: `${year}-01-${String(i + 1).padStart(2, '0')}` });
@@ -31,7 +31,7 @@ test('the first row is the current year, with the kind in the title', () => {
   const repo = newRepo();
   fillYear(repo, 2026, 20);
 
-  const [first] = listCategories(repo, 'movie', { minVotes: 10, now: new Date('2026-12-26T12:00:00') });
+  const [first] = createListings(repo).categories('movie', { minVotes: 10, now: new Date('2026-12-26T12:00:00') });
 
   assert.deepEqual([first.id, first.title], ['lancamentos', 'Filmes de 2026']);
 });
