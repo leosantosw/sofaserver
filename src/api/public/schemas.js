@@ -236,6 +236,11 @@ const SHARED = [
     properties: {
       ...pickFields(CARD_FIELDS),
       type: { type: 'string', enum: ['movie', 'series'], description: 'Filme ou série.', examples: ['movie'] },
+      cached: {
+        type: ['boolean', 'null'],
+        description: 'Se alguma cópia já está em cache no debrid. `false`: precisa baixar antes. `null`: o servidor não verifica o cache.',
+        examples: [true],
+      },
     },
   }),
   page('SearchList', 'SearchItem#', 'results', 'Página de resultados da busca.'),
@@ -597,8 +602,8 @@ const SEARCH = {
   description:
     'Filmes e séries numa lista só. `q` procura no título da TMDB e no do torrent, sem diferenciar ' +
     'acento, maiúscula ou pontuação: `homem aranha` acha *Homem-Aranha*. Cada palavra precisa ' +
-    'começar uma palavra do título. Vem primeiro o título que começa com a busca, depois o mais votado.\n\n' +
-    '`genre` é um id de `/api/search/genres` e combina com `q`. Sem nenhum dos dois, vêm os mais votados.',
+    'começar uma palavra do título. Vem primeiro o lançamento mais recente, pela data da TMDB.\n\n' +
+    '`genre` é um id de `/api/search/genres` e combina com `q`. Sem nenhum dos dois, vem o catálogo todo.',
   querystring: {
     type: 'object',
     additionalProperties: false,

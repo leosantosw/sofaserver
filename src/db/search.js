@@ -1,7 +1,7 @@
 'use strict';
 
 const { fold } = require('../lib/fold');
-const { WITH_TORRENTS, HAS_TORRENTS, IS_LEAD, cachedClause } = require('./works');
+const { WITH_TORRENTS, HAS_TORRENTS, HAS_CACHED_COPY, IS_LEAD, cachedClause } = require('./works');
 
 const MAX_TERMS = 6;
 
@@ -11,8 +11,7 @@ const eitherName = (param) => `(f.name LIKE @${param} OR f.alias LIKE @${param})
 
 /**
  * Both the TMDB title and the torrent title are searched, folded, so "acao"
- * finds "Ação" and "homem aranha" finds "Homem-Aranha". A title that starts
- * with the query comes first, then one with a word that starts with it.
+ * finds "Ação" and "homem aranha" finds "Homem-Aranha". Newest release first.
  */
 function buildSearch({ terms, genres, type, cached }) {
   const values = {};
@@ -33,12 +32,8 @@ function buildSearch({ terms, genres, type, cached }) {
     values[`term${n}`] = `% ${term}%`;
   });
 
-  const phrase = terms.join(' ');
-  values.starts = ` ${phrase}%`;
-  values.word = `% ${phrase}%`;
-
   const found = `
-    SELECT f.id, CASE WHEN ${eitherName('starts')} THEN 0 WHEN ${eitherName('word')} THEN 1 ELSE 2 END AS rank
+    SELECT f.id
     FROM (
       SELECT w.id, ' ' || fold(COALESCE(w.tmdb_title, w.title)) AS name, ' ' || fold(w.title) AS alias
       FROM work w WHERE ${inner.join(' AND ')}
@@ -60,12 +55,13 @@ function createSearch(db) {
     const params = { ...values, type, all: all ? 1 : 0, provider: provider ?? '', limit, offset: (page - 1) * limit };
 
     const list = `
-      SELECT w.*, COUNT(i.id) AS torrents, MAX(i.seeders) AS best_seeders, MAX(i.created_at) AS last_added
+      SELECT w.*, COUNT(i.id) AS torrents, MAX(i.seeders) AS best_seeders, MAX(i.created_at) AS last_added,
+             ${HAS_CACHED_COPY} AS has_cached
       FROM (${found}) s
       JOIN work w ON w.id = s.id
       ${WITH_TORRENTS}
       GROUP BY w.id
-      ORDER BY s.rank ASC, w.votes DESC NULLS LAST, w.id DESC
+      ORDER BY w.release_date DESC NULLS LAST, w.id DESC
       LIMIT @limit OFFSET @offset
     `;
     const count = `SELECT COUNT(*) AS total FROM (${found})`;

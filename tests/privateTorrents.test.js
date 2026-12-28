@@ -39,7 +39,7 @@ function fakeWorld(hash, { cached = false, freeleech = true, keyRefused = false 
   return { fetch, site, torbox, created: () => torbox.find((call) => call.path === '/torrents/createtorrent')?.body };
 }
 
-async function setup(hash, { alsoPublic = false, paused = false } = {}) {
+async function setup(hash, { alsoPublic = false, paused = false, freeleechOnly = true } = {}) {
   const repo = createRepo(openDb(':memory:'));
   const item = (sourceId) => ({ sourceId, infohash: hash, name: 'Filme 2024 1080p', release: { canonical: 'Filme', title: 'Filme', year: 2024, type: 'movie', season: null, episode: null, resolution: null, source: null, videoCodec: null, audio: [], hdr: [] } });
   repo.savePage(ASC, [item('101')]);
@@ -55,17 +55,17 @@ async function setup(hash, { alsoPublic = false, paused = false } = {}) {
     },
   });
   store.save({
-    sources: { [ASC]: { enabled: true, paused, freeleechOnly: true, rps: 50 } },
+    sources: { [ASC]: { enabled: true, paused, freeleechOnly, rps: 50 } },
     secrets: { [`${ASC}:apiKey`]: 'asc_segredo' },
   });
   return buildAuthedServer(repo, { store, admin: { echo: () => {} } });
 }
 
-async function play(app, world, hash) {
+async function play(app, world, hash, extra = {}) {
   const original = globalThis.fetch;
   globalThis.fetch = world.fetch;
   try {
-    return await app.inject({ method: 'POST', url: '/api/debrid/torrents', payload: { hash } });
+    return await app.inject({ method: 'POST', url: '/api/debrid/torrents', payload: { hash, ...extra } });
   } finally {
     globalThis.fetch = original;
   }
@@ -86,7 +86,7 @@ test('privado fora do cache e em freeleech: manda o .torrent, não o magnet', as
   await app.close();
 });
 
-test('privado fora do cache que perdeu o freeleech: recusa com código e mensagem', async () => {
+test('privado fora do cache e sem freeleech: pede confirmação antes de gastar ratio', async () => {
   const hash = nextHash();
   const app = await setup(hash);
   const world = fakeWorld(hash, { freeleech: false });
@@ -95,11 +95,27 @@ test('privado fora do cache que perdeu o freeleech: recusa com código e mensage
 
   assert.equal(res.statusCode, 409);
   assert.deepEqual(JSON.parse(res.body), {
-    error: 'Este torrent não está mais em freeleech e ainda não está no cache.',
+    error: 'Este torrent não é freeleech e ainda não está no cache: baixar gasta seu ratio.',
     code: 'private_not_freeleech',
   });
   assert.equal(world.created(), undefined, 'nada chega ao debrid');
   await app.close();
+});
+
+test('sem freeleech, só baixa com spendRatio, com ou sem "Apenas freeleech"', async () => {
+  for (const freeleechOnly of [true, false]) {
+    const hash = nextHash();
+    const app = await setup(hash, { freeleechOnly });
+    const world = fakeWorld(hash, { freeleech: false });
+
+    assert.equal((await play(app, world, hash)).json().code, 'private_not_freeleech');
+    assert.equal(world.created(), undefined, 'nada chega ao debrid');
+    assert.deepEqual(world.site, ['/api/v1/torrents/101'], 'nem o .torrent é baixado');
+
+    assert.equal((await play(app, world, hash, { spendRatio: true })).statusCode, 202);
+    assert.deepEqual(Buffer.from(await world.created().get('file').arrayBuffer()), TORRENT_BYTES);
+    await app.close();
+  }
 });
 
 test('privado em cache toca pelo hash, sem abrir o tracker', async () => {

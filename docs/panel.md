@@ -136,8 +136,9 @@ A private tracker comes out of the updates until someone adds it. Its page has a
 (account) section with the API key, required to add it; it is a
 secret, so it needs `SECRETS_KEY`, never comes back to the screen and never travels with
 the tracker list. *Remover do painel* stops the tracker's sync until a key
-is entered again. Where the tracker supports it, *Apenas freeleech* (freeleech only) keeps
-only torrents whose download does not count against the account's ratio.
+is entered again. Where the tracker supports it, *Apenas freeleech* (freeleech only) brings
+only freeleech torrents to the catalog. Off, it brings all of them: what is cached spends no
+ratio, and for the rest the app asks before spending it.
 
 ### Secrets
 

@@ -13,6 +13,12 @@ const HASH = {
 const SEASON = { type: 'integer', minimum: 0, description: 'Temporada do episódio desejado, num pacote.' };
 const EPISODE = { type: 'integer', minimum: 0, description: 'Episódio desejado, num pacote.' };
 
+const SPEND_RATIO = {
+  type: 'boolean',
+  default: false,
+  description: 'Confirma baixar um torrent de tracker privado que não é freeleech, o que gasta ratio.',
+};
+
 const FILE = {
   type: 'object',
   properties: {
@@ -97,14 +103,14 @@ const RESOLVE = {
   description:
     'Se o provedor já tem o torrent em cache, responde **200 `ready`** com o link. Se não, manda ' +
     'baixar e responde **202 `downloading`** (ou `queued`, com todas as vagas ocupadas).\n\n' +
-    'Torrent de tracker privado fora do cache vai pelo `.torrent`, baixado do tracker na hora. Com ' +
-    '"Apenas freeleech" ligado no tracker, só se ele ainda estiver em freeleech; se não estiver, ' +
-    'responde **409 `private_not_freeleech`** e nada chega ao provedor.\n\n' +
+    'Torrent de tracker privado fora do cache vai pelo `.torrent`, baixado do tracker na hora. ' +
+    'Se ele não for freeleech, responde **409 `private_not_freeleech`** e nada chega ao provedor: ' +
+    'para baixar mesmo assim, gastando ratio, repita com `spendRatio: true`.\n\n' +
     'Pode chamar de novo sem medo: um torrent que já está na conta não é adicionado outra vez. ' +
     'Para acompanhar o download, prefira o `GET`, que nunca adiciona nada.',
   body: {
     type: 'object',
-    properties: { hash: HASH, season: SEASON, episode: EPISODE },
+    properties: { hash: HASH, season: SEASON, episode: EPISODE, spendRatio: SPEND_RATIO },
     required: ['hash'],
     additionalProperties: false,
   },

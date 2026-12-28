@@ -6,7 +6,7 @@ const { DebridError } = require('./errors');
 const ERRORS = {
   login: ['O tracker recusou a chave de API. Confira a chave no painel.', 502, 'private_login_failed'],
   gone: ['Este torrent foi removido do tracker.', 404, 'private_torrent_gone'],
-  not_freeleech: ['Este torrent não está mais em freeleech e ainda não está no cache.', 409, 'private_not_freeleech'],
+  not_freeleech: ['Este torrent não é freeleech e ainda não está no cache: baixar gasta seu ratio.', 409, 'private_not_freeleech'],
   unavailable: ['O tracker não respondeu. Tente de novo em instantes.', 503, 'private_unavailable'],
 };
 
@@ -24,7 +24,7 @@ function createPrivateTorrents({ repo, store, log }) {
     return items[0];
   }
 
-  return function torrentFileFor(hash) {
+  return function torrentFileFor(hash, { spendRatio = false } = {}) {
     const config = store.config();
     const item = privateItemOf(hash, config);
     if (!item) return null;
@@ -37,7 +37,7 @@ function createPrivateTorrents({ repo, store, log }) {
     return async () => {
       if (paused) throw new DebridError('O tracker deste torrent está desativado e ele ainda não está no cache.', 409, 'private_paused');
       try {
-        return await source.torrentFile(item.sourceId);
+        return await source.torrentFile(item.sourceId, { spendRatio });
       } catch (err) {
         log.warn(item.source, `.torrent de ${item.sourceId} recusado: ${err.message}`);
         throw toDebridError(err);

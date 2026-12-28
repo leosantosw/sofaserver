@@ -1,6 +1,7 @@
 'use strict';
 
 const { SEARCH, SEARCH_GENRES } = require('./schemas');
+const { cacheActive } = require('../../debrid');
 const { toWorkCard } = require('./dto');
 
 /**
@@ -34,6 +35,7 @@ function registerSearch(app, { repo, store }) {
     if (genre && !shortcut) return reply.code(404).send({ error: 'genero nao encontrado' });
 
     const votes = minVotes();
+    const knowsCache = cacheActive(store.config());
     const { rows, total } = repo.searchWorks({
       query: q,
       genres: shortcut?.genres ?? [],
@@ -46,7 +48,7 @@ function registerSearch(app, { repo, store }) {
     });
 
     return {
-      results: rows.map((row) => ({ ...toWorkCard(row, votes), type: row.type })),
+      results: rows.map((row) => ({ ...toWorkCard(row, votes), type: row.type, cached: knowsCache ? row.has_cached === 1 : null })),
       page,
       limit,
       total,

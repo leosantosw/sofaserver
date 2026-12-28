@@ -38,7 +38,7 @@ async function registerDebridApi(api, { repo, store, log }) {
 
   api.post('/torrents', { schema: RESOLVE }, async (request, reply) => {
     const hash = hashOf(request);
-    const result = await debrid(request).resolve(hash, wantOf(request), { torrentFile: torrentFileFor(hash) });
+    const result = await debrid(request).resolve(hash, wantOf(request), { torrentFile: torrentFileFor(hash, { spendRatio: request.body.spendRatio }) });
     return reply.code(FINAL.has(result.status) ? 200 : 202).send(result);
   });
 

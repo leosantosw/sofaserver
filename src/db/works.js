@@ -304,4 +304,4 @@ function createWorks(db) {
   return { listWorks, homeWorks, workSeasons, getWork, listTorrents, pendingWorks, registerWorks, refreshLeads, saveWork, workStats, typeStats };
 }
 
-module.exports = { createWorks, cachedClause, WITH_TORRENTS, HAS_TORRENTS, IS_LEAD, ITEM_TO_WORK };
+module.exports = { createWorks, cachedClause, WITH_TORRENTS, HAS_TORRENTS, HAS_CACHED_COPY, IS_LEAD, ITEM_TO_WORK };

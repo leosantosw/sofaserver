@@ -116,12 +116,14 @@ test('the .torrent is downloaded through the signed link of its detail', async (
   );
 });
 
-test('a torrent no longer in freeleech is refused before the download, unless the option is off', async () => {
+test('a torrent that is not freeleech is refused before the download, unless spending ratio is confirmed', async () => {
   const site = fakeSite({ torrent: { freeleech: false } });
 
-  await assert.rejects(() => tracker.create(site, { credentials, freeleechOnly: true }).torrentFile('101'), { code: 'not_freeleech' });
+  const source = tracker.create(site, { credentials, freeleechOnly: false });
+
+  await assert.rejects(() => source.torrentFile('101'), { code: 'not_freeleech' });
   assert.equal(site.requests.length, 1);
-  assert.deepEqual(await tracker.create(site, { credentials, freeleechOnly: false }).torrentFile('101'), TORRENT_BYTES);
+  assert.deepEqual(await source.torrentFile('101', { spendRatio: true }), TORRENT_BYTES);
 });
 
 test('each refusal from the site has its own code', async () => {

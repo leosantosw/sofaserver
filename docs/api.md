@@ -154,12 +154,13 @@ between two queries.
 - `q` searches the TMDB title and the torrent title, ignoring accents,
   case and punctuation: `homem aranha` finds *Homem-Aranha*, `acao` finds *Ação*.
   Each typed word must be the start of a word in the title.
-- Titles that start with the search come first, then those with a word that
-  starts with it; within that, the most voted.
+- The newest release comes first, by the TMDB date.
+- `cached` says whether some copy is already cached: `false` downloads before playing,
+  `null` when the server does not check the cache.
 - `genre` is an id from `/api/search/genres` (`acao`, `terror`, `comedia`…) and
   combines with `q`. A shortcut applies to both movies and series: *Ação* (Action) also catches the
   *Action & Adventure* that TMDB uses for series.
-- Without `q` and without `genre`, the most voted come back.
+- Without `q` and without `genre`, the whole catalog comes back.
 - `type=movie` or `type=series` restricts; `page`, `limit` and `all` work
   as in the listing.
 
@@ -167,8 +168,8 @@ between two queries.
 // GET /api/search?q=batman&limit=2
 {
   "results": [
-    { "id": 369, "title": "Batman: O Cavaleiro das Trevas", "year": 2008, "type": "movie", ... },
-    { "id": 370, "title": "Batman vs Superman: A Origem da Justiça", "year": 2016, "type": "movie", ... }
+    { "id": 370, "title": "Batman vs Superman: A Origem da Justiça", "year": 2016, "type": "movie", "cached": true, ... },
+    { "id": 369, "title": "Batman: O Cavaleiro das Trevas", "year": 2008, "type": "movie", "cached": false, ... }
   ],
   "page": 1, "limit": 2, "total": 7, "pages": 4
 }
@@ -348,7 +349,7 @@ configured under *Configurações → Debrid* (Settings → Debrid). Today the o
 [TorBox](https://torbox.app); the structure already supports others.
 
 ```
-POST   /api/debrid/torrents          { "hash": "...", "season"?, "episode"? }  requests the video (starts the download if needed)
+POST   /api/debrid/torrents          { "hash": "...", "season"?, "episode"?, "spendRatio"? }  requests the video (starts the download if needed)
 GET    /api/debrid/torrents/:hash    lookup only: never adds anything
 DELETE /api/debrid/torrents/:hash    cancels the download / removes from the account
 ```
@@ -442,7 +443,7 @@ Always `{ "error": "...", "code": "..." }`:
 | 502 | `provider_auth` | TorBox rejected the token |
 | 429 | `provider_rate_limit` | TorBox limit (300/min; 60/h for adding uncached) |
 | 502 / 504 | `provider_error` / `provider_unavailable` | TorBox errored, went down or was slow |
-| 409 | `private_not_freeleech` | private torrent not cached and no longer freeleech: *Este torrent não está mais em freeleech e ainda não está no cache.* |
+| 409 | `private_not_freeleech` | private torrent not cached and not freeleech: *Este torrent não é freeleech e ainda não está no cache: baixar gasta seu ratio.* Repeat with `spendRatio: true` to download anyway |
 | 409 | `private_paused` | private torrent not cached and its tracker is deactivated: *O tracker deste torrent está desativado e ele ainda não está no cache.* |
 | 409 | `private_download_blocked` | the private tracker refused the download, with its reason |
 | 404 | `private_torrent_gone` | the torrent was removed from the private tracker |
@@ -455,11 +456,12 @@ A copy that comes only from a private tracker (`amigos-share-club`) plays the sa
 with no extra field in the request:
 
 1. **Cached on the provider:** added by hash, like any other — no passkey, no ratio spent.
-2. **Not cached:** the server asks the tracker's API for the torrent and, when
-   *Apenas freeleech* (freeleech only) is on for that tracker, checks that it is **still**
-   freeleech. If it is, it downloads the `.torrent` and hands it to the provider, never
-   writing it to disk; if not, it answers `409 private_not_freeleech` and nothing reaches the
-   provider. With the option off, it downloads the `.torrent` regardless, which spends ratio.
+2. **Not cached:** the server asks the tracker's API whether the torrent is freeleech. If it
+   is, it downloads the `.torrent` and hands it to the provider, never writing it to disk; if
+   not, it answers `409 private_not_freeleech` and nothing reaches the provider. The client
+   asks the person and repeats the `POST` with `spendRatio: true`, which spends ratio.
+
+*Apenas freeleech* (freeleech only) decides only what enters the catalog.
 
 The freeleech flag is read from the site at that moment, not from the database: it changes,
 and a stored one would be stale exactly when it matters. The `.torrent` carries the account's

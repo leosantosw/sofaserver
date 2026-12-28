@@ -97,10 +97,10 @@ function create(http, settings = {}) {
     return { items: data, nextCursor: meta.has_more ? meta.next_cursor : null };
   }
 
-  async function torrentFile(sourceId) {
+  async function torrentFile(sourceId, { spendRatio = false } = {}) {
     const { data } = await api.json(`${API_URL}/${sourceId}`);
-    if (freeleechOnly && !data.freeleech) {
-      throw new PrivateSourceError('not_freeleech', 'o torrent não está mais em freeleech');
+    if (!spendRatio && !data.freeleech) {
+      throw new PrivateSourceError('not_freeleech', 'o torrent não é freeleech');
     }
     return api.file(data.download_url);
   }

@@ -311,6 +311,29 @@ test('as categorias e a busca aceitam o mesmo filtro de cache', async () => {
   await app.close();
 });
 
+test('a busca vem do lançamento mais recente e diz o que precisa baixar', async () => {
+  const { repo } = setup([item(1), item(2), item(3), item(4)]);
+  const dates = { 1: '2020-01-01', 2: '2026-05-01', 3: '2024-03-01', 4: null };
+  for (const [n, releaseDate] of Object.entries(dates)) {
+    const match = { tmdbId: Number(n), title: `Filme ${n}`, releaseDate, votes: 1000 - n };
+    repo.saveWork({ type: 'movie', title: `Filme ${n}`, year: 2024 }, { status: 'ok', match });
+  }
+  repo.saveCacheAnswers('torbox', { [hash(1)]: true, [hash(2)]: false });
+
+  const results = async (checkCache, query) => {
+    const debrid = { ...baseConfig.debrid, provider: 'torbox', tokens: { torbox: 'tb' }, checkCache };
+    const app = await buildAuthedServer(repo, { base: { debrid } });
+    const body = (await app.inject(`/api/search${query}`)).json();
+    await app.close();
+    return body.results.map(({ title, cached }) => [title, cached]);
+  };
+  const expected = [['Filme 2', false], ['Filme 3', false], ['Filme 1', true], ['Filme 4', false]];
+
+  assert.deepEqual(await results(true, ''), expected);
+  assert.deepEqual(await results(true, '?q=filme'), expected);
+  assert.deepEqual(await results(false, ''), expected.map(([title]) => [title, null]), 'sem verificação de cache, não afirma nada');
+});
+
 test('o health diz se o filtro de cache está valendo', async () => {
   const health = async (debrid) => {
     const app = await buildAuthedServer(createRepo(openDb(':memory:')), { base: { debrid: { ...baseConfig.debrid, ...debrid } } });

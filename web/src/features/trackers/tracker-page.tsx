@@ -250,7 +250,7 @@ function TrackerFormView({ source, secrets, indexed, running, mode }: TrackerVie
                 render={({ field }) => (
                   <SwitchField
                     label="Apenas freeleech"
-                    description="Só lê torrents freeleech: baixar não conta no ratio da sua conta."
+                    description="Traz só torrents freeleech. Desligado, traz todos: em cache não gasta ratio; fora dele, o app pede confirmação."
                     checked={Boolean(field.value)}
                     onCheckedChange={field.onChange}
                   />
