@@ -130,6 +130,19 @@ With a provider that has a batch cache lookup (TorBox), *Configurações → Deb
 The run card shows the step as *Cache do debrid*, and the summary says how many were
 checked and how many are cached.
 
+### Seeds
+
+*Configurações → Seeds*:
+
+- *Verificar seeds toda semana* (check seeds every week): off by default. After 4 weeks without
+  seeds a torrent falls asleep and leaves the catalog; it comes back when it gets a seed, and is
+  deleted after a year. Turning it off keeps the sleeping ones hidden.
+- *Última verificação* (last check): how many trackers answered, how many torrents are without
+  seeds, sleeping and deleted, and the warnings, such as a tracker list that failed.
+- *Verificar agora* (check now) runs it on its own. It takes a few minutes.
+
+Rules and phases: [architecture.md](architecture.md#seeds-active-sleeping-removed).
+
 ### Private trackers
 
 A private tracker comes out of the updates until someone adds it. Its page has a *Conta*
@@ -185,6 +198,8 @@ HTTPS in front of it. The panel routes are left out of Swagger.
 | `GET /api/admin/status` | current job, last result and numbers |
 | `POST /api/admin/jobs/sync` | `{ sources?: [...] }` restricts the trackers |
 | `POST /api/admin/jobs/enrich` | |
+| `POST /api/admin/jobs/cache` | |
+| `POST /api/admin/jobs/seeds` | |
 | `DELETE /api/admin/jobs/current` | cancels |
 | `DELETE /api/admin/sources/:name/items` | deletes a tracker's torrents |
 | `POST /api/admin/sources/:name/check` | tests the tracker: reads the 1st page and says what would come in, without saving |

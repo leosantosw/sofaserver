@@ -3,12 +3,12 @@ import type { ReactNode } from 'react'
 import { StepIcon } from '@/components/app/step-icon'
 import { Progress as ProgressBar } from '@/components/ui/progress'
 import { Spinner } from '@/components/ui/spinner'
-import { cacheFacts, eta, sourceDetail, tmdbFacts } from '@/features/activity/run-facts'
+import { cacheFacts, eta, seedFacts, sourceDetail, tmdbFacts } from '@/features/activity/run-facts'
 import { RunWarnings } from '@/features/activity/run-warnings'
 import { useNow } from '@/hooks/use-now'
 import { elapsed, percent } from '@/lib/format'
 import { JOBS, REASONS } from '@/lib/labels'
-import type { CacheProgress, RunningJob, SourceProgress, StepState, TmdbProgress } from '@/lib/schemas'
+import type { CacheProgress, RunningJob, SeedsProgress, SourceProgress, StepState, TmdbProgress } from '@/lib/schemas'
 import { cn } from '@/lib/utils'
 
 function Step({ number, title, state, children }: { number: number; title: string; state: StepState; children: ReactNode }) {
@@ -73,6 +73,22 @@ function CacheStep({ cache }: { cache: CacheProgress }) {
   )
 }
 
+function SeedsStep({ seeds }: { seeds: SeedsProgress }) {
+  if (seeds.state === 'pending') return <p className="text-sm text-muted-foreground">aguardando as etapas anteriores</p>
+  if (seeds.state === 'failed') {
+    const reason = seeds.reason ? REASONS[seeds.reason]?.text : null
+    return <p className="text-sm text-amber-700 dark:text-amber-300">{reason ?? 'esta verificação não contou'}</p>
+  }
+  if (!seeds.torrents) return <p className="text-sm text-muted-foreground">nada para verificar</p>
+
+  return (
+    <>
+      <ProgressBar value={percent(seeds.done, seeds.total)} />
+      <p className="text-sm text-muted-foreground tabular-nums">{seedFacts(seeds).join(' · ')}</p>
+    </>
+  )
+}
+
 export function RunningView({ running }: { running: RunningJob }) {
   const now = useNow()
   const { progress } = running
@@ -84,6 +100,7 @@ export function RunningView({ running }: { running: RunningJob }) {
         progress.sources.length > 0 && { key: 'sources', title: 'Trackers', state: sourcesState as StepState },
         progress.tmdb && { key: 'tmdb', title: 'Capas e notas', state: progress.tmdb.state },
         progress.cache && { key: 'cache', title: 'Cache do debrid', state: progress.cache.state },
+        progress.seeds && { key: 'seeds', title: 'Seeds', state: progress.seeds.state },
       ].filter((step) => step !== false && step !== null && step !== undefined)
     : []
 
@@ -102,6 +119,7 @@ export function RunningView({ running }: { running: RunningJob }) {
                 {step.key === 'sources' && progress.sources.map((source) => <SourceRow key={source.name} source={source} />)}
                 {step.key === 'tmdb' && progress.tmdb && <TmdbStep tmdb={progress.tmdb} now={now} />}
                 {step.key === 'cache' && progress.cache && <CacheStep cache={progress.cache} />}
+                {step.key === 'seeds' && progress.seeds && <SeedsStep seeds={progress.seeds} />}
               </Step>
             ))}
           </ol>

@@ -8,6 +8,7 @@ const settings: Settings = {
   sources: [],
   debrid: { provider: 'torbox', checkCache: false, providers: [{ id: 'torbox', label: 'TorBox', secret: 'torboxToken' }] },
   schedule: { enabled: true, mode: 'daily', time: '03:00', days: [1, 3], everyMinutes: 360 },
+  seeds: { checkWeekly: false },
   secrets: { encryption: true, statuses: { tmdbApiKey: { source: 'env' } } },
 }
 

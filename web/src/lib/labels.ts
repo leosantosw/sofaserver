@@ -23,6 +23,13 @@ export const JOBS: Record<JobName, { action: string; running: string; title: str
     short: 'Cache',
     hint: 'Pergunta ao debrid quais torrents já estão em cache, só os novos ou com resposta vencida',
   },
+  seeds: {
+    action: 'Verificar agora',
+    running: 'verificando seeds',
+    title: 'Verificação de seeds',
+    short: 'Seeds',
+    hint: 'Procura seeds nos trackers públicos para o que está fora do cache. Leva alguns minutos',
+  },
 }
 
 export const CONTENT: Record<Content, { label: string; short: string }> = {
@@ -70,6 +77,15 @@ export const REASONS: Record<string, { text: string; fix?: { label: string; sect
   },
   'cache-failed': {
     text: 'A verificação de cache falhou: fica para a próxima. Detalhes no log.',
+  },
+  'seeds-no-lists': {
+    text: 'Nenhuma lista de trackers disponível: a verificação de seeds não contou.',
+  },
+  'seeds-few-trackers': {
+    text: 'Poucos trackers responderam: a verificação de seeds não contou.',
+  },
+  'seeds-sudden-loss': {
+    text: 'Torrents demais perderam os seeds de uma vez: a verificação não contou.',
   },
 }
 

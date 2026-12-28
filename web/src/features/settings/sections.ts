@@ -16,6 +16,11 @@ export const SECTIONS = {
     title: 'Debrid',
     description: 'Provedor que entrega à TV o link do vídeo.',
   },
+  seeds: {
+    id: 'seeds',
+    title: 'Seeds',
+    description: 'Esconde do catálogo o que ninguém mais compartilha. O que está em cache e os trackers privados ficam de fora.',
+  },
   access: {
     id: 'acesso',
     title: 'Acesso',

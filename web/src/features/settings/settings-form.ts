@@ -20,19 +20,21 @@ export const settingsFormSchema = z.object({
     days: z.array(z.number().int().min(0).max(6)).min(1, 'marque ao menos um dia'),
     everyMinutes: z.number(required).int('número inteiro').min(1, 'no mínimo 1 minuto').max(10080, 'no máximo uma semana'),
   }),
+  seeds: z.object({ checkWeekly: z.boolean() }),
   secrets: z.record(z.string(), z.string().optional()),
 })
 
 export type SettingsForm = z.infer<typeof settingsFormSchema>
 
-export const toFormValues = ({ tmdb, debrid, schedule }: Settings): SettingsForm => ({
+export const toFormValues = ({ tmdb, debrid, schedule, seeds }: Settings): SettingsForm => ({
   tmdb: { ...tmdb },
   debrid: { provider: debrid.provider, checkCache: debrid.checkCache },
   schedule: { ...schedule, days: [...schedule.days] },
+  seeds: { ...seeds },
   secrets: {},
 })
 
-export function toPatch({ tmdb, debrid, schedule, secrets }: SettingsForm): SettingsPatch {
+export function toPatch({ tmdb, debrid, schedule, seeds, secrets }: SettingsForm): SettingsPatch {
   const typed = Object.fromEntries(Object.entries(secrets).filter((entry): entry is [string, string] => Boolean(entry[1])))
-  return { tmdb, debrid, schedule, ...(Object.keys(typed).length > 0 && { secrets: typed }) }
+  return { tmdb, debrid, schedule, seeds, ...(Object.keys(typed).length > 0 && { secrets: typed }) }
 }

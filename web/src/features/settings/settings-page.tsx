@@ -16,6 +16,7 @@ import { AccessSection } from '@/features/settings/access-section'
 import { DebridSection } from '@/features/settings/debrid-section'
 import { ScheduleSection } from '@/features/settings/schedule-section'
 import { SECTIONS } from '@/features/settings/sections'
+import { SeedsSection } from '@/features/settings/seeds-section'
 import { settingsFormSchema, toFormValues, toPatch, type SettingsForm } from '@/features/settings/settings-form'
 import { TmdbSection } from '@/features/settings/tmdb-section'
 import { when } from '@/lib/format'
@@ -97,7 +98,7 @@ function SettingsFormView({ settings, nextRun }: { settings: Settings; nextRun: 
   async function restoreDefaults() {
     const ok = await confirmAction({
       title: 'Restaurar padrões?',
-      description: 'Descarta o que foi salvo pelo painel em trackers, agendamento, TMDB e debrid. Os segredos são mantidos.',
+      description: 'Descarta o que foi salvo pelo painel em trackers, agendamento, TMDB, debrid e seeds. Os segredos são mantidos.',
       confirmLabel: 'Restaurar',
     })
     if (ok) reset.mutate(undefined, { onSuccess: () => toast.success('Padrões restaurados') })
@@ -117,6 +118,7 @@ function SettingsFormView({ settings, nextRun }: { settings: Settings; nextRun: 
             <ScheduleSection nextRun={nextRun} />
             <TmdbSection secrets={settings.secrets} onRemoveSecret={removeSecret} />
             <DebridSection settings={settings} onRemoveSecret={removeSecret} />
+            <SeedsSection />
             <AccessSection secrets={settings.secrets} onRemoveSecret={removeSecret} />
           </div>
         </div>

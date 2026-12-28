@@ -66,6 +66,7 @@ export type SettingsPatch = Partial<{
   tmdb: { language: string; rps: number; staleDays: number; minVotes: number }
   debrid: { provider: string | null; checkCache?: boolean }
   schedule: { enabled: boolean; mode: 'daily' | 'interval'; time: string; days: number[]; everyMinutes: number }
+  seeds: { checkWeekly: boolean }
   sources: Record<string, SourcePatch>
   secrets: Record<string, string | null>
 }>

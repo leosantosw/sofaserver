@@ -1,5 +1,5 @@
 import { formatNumber, plural } from '@/lib/format'
-import type { CacheProgress, Progress, SourceProgress, TmdbProgress } from '@/lib/schemas'
+import type { CacheProgress, Progress, SeedsProgress, SourceProgress, TmdbProgress } from '@/lib/schemas'
 
 export const insertedText = (inserted: number) => (inserted ? `+${formatNumber(inserted)} novos` : 'nada novo')
 
@@ -43,6 +43,13 @@ export function cacheFacts(cache: CacheProgress) {
   return cache.done ? [seen, cacheShare(cache)] : [seen]
 }
 
+const seedShare = (seeds: SeedsProgress) => `${formatNumber(seeds.seeded)} de ${plural(seeds.torrents, 'torrent', 'torrents')} com seed`
+
+export const seedFacts = (seeds: SeedsProgress) => [
+  `${formatNumber(seeds.done)} de ${plural(seeds.total, 'tracker', 'trackers')}`,
+  seedShare(seeds),
+]
+
 function tmdbSummary(tmdb: TmdbProgress | null) {
   if (tmdb?.state !== 'done') return []
   const unmatched = tmdb.notFound + tmdb.ambiguous
@@ -58,6 +65,11 @@ function cacheSummary(cache: CacheProgress | null | undefined) {
   return [cache.done > 0 ? cacheShare(cache) : 'nada novo para o cache']
 }
 
+function seedSummary(seeds: SeedsProgress | null | undefined) {
+  if (seeds?.state !== 'done') return []
+  return [seeds.torrents > 0 ? seedShare(seeds) : 'nenhum torrent para verificar seeds']
+}
+
 export function summaryFacts(progress?: Progress | null) {
   if (!progress) return []
   const inserted = progress.sources.reduce((sum, source) => sum + source.inserted, 0)
@@ -65,5 +77,6 @@ export function summaryFacts(progress?: Progress | null) {
     progress.sources.length > 0 && insertedText(inserted).replace('novos', 'torrents novos'),
     ...tmdbSummary(progress.tmdb),
     ...cacheSummary(progress.cache),
+    ...seedSummary(progress.seeds),
   ].filter(Boolean)
 }

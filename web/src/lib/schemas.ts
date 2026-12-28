@@ -1,6 +1,6 @@
 import { z } from 'zod'
 
-export const jobNameSchema = z.enum(['sync', 'enrich', 'cache'])
+export const jobNameSchema = z.enum(['sync', 'enrich', 'cache', 'seeds'])
 export const contentSchema = z.enum(['movies', 'series', 'both'])
 export const resolutionSchema = z.enum(['2160p', '1080p', '720p', '480p', 'other'])
 export const sizeLimitsSchema = z.object({ movie: z.number().nullable(), episode: z.number().nullable(), season: z.number().nullable() })
@@ -42,11 +42,21 @@ const cacheProgressSchema = z.object({
   reason: z.string().nullable(),
 })
 
+const seedsProgressSchema = z.object({
+  state: stepStateSchema,
+  total: z.number(),
+  done: z.number(),
+  torrents: z.number(),
+  seeded: z.number(),
+  reason: z.string().nullable(),
+})
+
 const progressSchema = z.object({
-  phase: z.enum(['sources', 'tmdb', 'cache', 'done']),
+  phase: z.enum(['sources', 'tmdb', 'cache', 'seeds', 'done']),
   sources: z.array(sourceProgressSchema),
   tmdb: tmdbProgressSchema.nullable(),
   cache: cacheProgressSchema.nullish(),
+  seeds: seedsProgressSchema.nullish(),
   warnings: z.array(z.object({ source: z.string().nullable(), text: z.string() })),
 })
 
@@ -78,6 +88,27 @@ export const scheduleStatusSchema = z.object({
   nextRunAt: z.string().nullable(),
 })
 
+const seedCheckSchema = z.object({
+  finishedAt: z.string(),
+  reason: z.string().nullable(),
+  torrents: z.number().default(0),
+  trackers: z.number().default(0),
+  answered: z.number().default(0),
+  seedless: z.number().default(0),
+  slept: z.number().default(0),
+  woke: z.number().default(0),
+  removed: z.number().default(0),
+  warnings: z.array(z.string()).default([]),
+})
+
+const seedStatsSchema = z.object({
+  seedless: z.number(),
+  sleeping: z.number(),
+  removed: z.number(),
+  last: seedCheckSchema.nullable(),
+  nextRunAt: z.string().nullable(),
+})
+
 export const statusSchema = z.object({
   job: jobStatusSchema,
   schedule: scheduleStatusSchema,
@@ -86,6 +117,7 @@ export const statusSchema = z.object({
     works: z.array(z.object({ status: matchStatusSchema, total: z.number() })),
     types: z.array(z.object({ type: workTypeSchema, total: z.number() })),
     cache: z.array(z.object({ source: z.string(), total: z.number(), checked: z.number(), cached: z.number() })).default([]),
+    seeds: seedStatsSchema,
   }),
 })
 
@@ -134,6 +166,7 @@ export const settingsSchema = z.object({
     providers: z.array(z.object({ id: z.string(), label: z.string(), secret: z.string(), cacheBatch: z.number().nullish() })),
   }),
   schedule: scheduleSchema,
+  seeds: z.object({ checkWeekly: z.boolean() }),
   secrets: z
     .object({ encryption: z.boolean() })
     .catchall(secretStatusSchema)
@@ -202,6 +235,8 @@ export type Progress = z.infer<typeof progressSchema>
 export type SourceProgress = z.infer<typeof sourceProgressSchema>
 export type TmdbProgress = z.infer<typeof tmdbProgressSchema>
 export type CacheProgress = z.infer<typeof cacheProgressSchema>
+export type SeedsProgress = z.infer<typeof seedsProgressSchema>
+export type SeedCheck = z.infer<typeof seedCheckSchema>
 export type ScheduleStatus = z.infer<typeof scheduleStatusSchema>
 export type Status = z.infer<typeof statusSchema>
 export type Source = z.infer<typeof sourceSchema>
