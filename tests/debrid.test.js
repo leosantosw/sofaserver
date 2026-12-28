@@ -132,6 +132,35 @@ test('fora do cache: manda baixar e responde downloading com o progresso', async
   assert.equal(called('/requestdl').length, 0, 'sem link enquanto baixa');
 });
 
+test('o progresso vem do torrent, nao da lista atrasada, e a lista so e lida uma vez', async () => {
+  const downloading = (progress) => torrent({ download_finished: false, download_present: false, download_state: 'downloading', progress });
+  let live = 0.25;
+  const { debrid, calls } = provider({
+    '/torrents/mylist': (call) => ({ data: call.url.searchParams.has('id') ? downloading(live) : [downloading(0.0006)] }),
+  });
+
+  assert.equal((await debrid.status(HASH)).progress, 25);
+  live = 0.27;
+  assert.equal((await debrid.status(HASH)).progress, 27);
+
+  assert.deepEqual(calls.map(({ url }) => url.searchParams.get('id')), [null, '7', '7']);
+});
+
+test('torrent apagado da conta: esquece o id e procura na lista de novo', async () => {
+  let gone = false;
+  const { debrid } = provider({
+    '/torrents/mylist': (call) => {
+      if (!gone) return { data: call.url.searchParams.has('id') ? torrent() : [torrent()] };
+      return call.url.searchParams.has('id') ? { status: 404, body: { success: false, detail: 'not found' } } : { data: [] };
+    },
+    '/torrents/requestdl': 'https://cdn.torbox.app/x',
+  });
+
+  assert.equal((await debrid.status(HASH)).status, 'ready');
+  gone = true;
+  await assert.rejects(() => debrid.status(HASH), { code: 'not_found' });
+});
+
 test('ja na conta: nao adiciona de novo', async () => {
   const { debrid, called } = provider({
     '/torrents/mylist': [torrent()],

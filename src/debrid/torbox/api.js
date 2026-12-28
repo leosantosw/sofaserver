@@ -51,7 +51,7 @@ function createTorboxApi({ token, viewerIp = null, timeoutMs = 20000, fetch = gl
   }
 
   return {
-    /** Whole list, freshly read: TorBox caches it for up to 10 minutes otherwise. */
+    /** Whole list. It runs minutes behind even with `bypass_cache`: only `getTorrent` has live progress. */
     async findByHash(hash) {
       const list = await call('GET', '/torrents/mylist', { query: { bypass_cache: true } });
       return (list ?? []).find((torrent) => String(torrent.hash).toLowerCase() === hash) ?? null;

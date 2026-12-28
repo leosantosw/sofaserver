@@ -24,15 +24,23 @@ function refusedAsMissing(err) {
 function create({ token, viewerIp, timeoutMs, fetch, wait = sleep, recent = recentlyAdded.shared }) {
   const api = createTorboxApi({ token, viewerIp, timeoutMs, fetch });
 
-  async function findTorrent(hash) {
-    const listed = await api.findByHash(hash);
-    if (listed) return listed;
-
+  async function findKnown(hash) {
     const id = recent.idOf(hash);
     if (id === null) return null;
     const torrent = await api.getTorrent(id).catch(refusedAsMissing);
-    if (!torrent) recent.forget(hash);
-    return torrent;
+    if (String(torrent?.hash).toLowerCase() === hash) return torrent;
+    recent.forget(hash);
+    return null;
+  }
+
+  async function findTorrent(hash) {
+    const known = await findKnown(hash);
+    if (known) return known;
+
+    const listed = await api.findByHash(hash);
+    if (!listed) return null;
+    recent.remember(hash, listed.id);
+    return isReady(listed) ? listed : ((await findKnown(hash)) ?? listed);
   }
 
   async function linkSubtitles(torrent, video, pack) {
