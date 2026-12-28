@@ -1,12 +1,15 @@
 'use strict';
 
-const { createSources, createTmdbClient } = require('../sources');
+const { createSources, createTmdbClient, sourceDefaults } = require('../sources');
 const { syncSource } = require('./sync');
 const { enrich } = require('./enrich');
 const { createProgress } = require('./progress');
 const { checkCache } = require('./cacheCheck');
 const { createDebrid, providerOf } = require('../debrid');
-const { describeSourceRun, describeTmdbRun, describeCacheRun, countRemoved } = require('./summary');
+const { checkSeeds } = require('../seeds');
+const { SEEDS_STATE } = require('../seeds/weekly');
+const { createHttpClient } = require('../lib/http');
+const { describeSourceRun, describeTmdbRun, describeCacheRun, describeSeedRun, countRemoved } = require('./summary');
 
 /**
  * What a job hands back to the runner. `skipped` means nothing was done;
@@ -52,6 +55,7 @@ async function cacheStep({ repo, config, log, signal, progress }) {
     onStart: progress.startCache,
     onBatch: progress.cacheBatch,
   });
+  repo.wakeCachedSeeds(provider.id, Math.floor(Date.now() / 1000));
   progress.endCache('done');
   log.info('debrid', total.checked ? describeCacheRun(total, Date.now() - startedAt) : 'nada novo para verificar no cache');
   return {};
@@ -116,7 +120,7 @@ async function runCacheCheck({ repo, config, log, signal, report }) {
   }
 }
 
-async function cacheAfterSync({ repo, config, log, signal, progress }) {
+async function cacheOrWarn({ repo, config, log, signal, progress }) {
   try {
     await cacheStep({ repo, config, log, signal, progress });
   } catch (err) {
@@ -124,6 +128,50 @@ async function cacheAfterSync({ repo, config, log, signal, progress }) {
     log.error('debrid', `a verificação de cache falhou: ${err.message}`);
     progress.endCache('failed', 'cache-failed');
     progress.warn(null, `a verificação de cache falhou: ${err.message}`);
+    return false;
+  }
+  return true;
+}
+
+const privateSourceNames = () =>
+  sourceDefaults()
+    .filter((source) => source.access === 'private')
+    .map((source) => source.name);
+
+async function seedStep({ repo, config, log, signal, progress, check }) {
+  const onWarn = (text) => {
+    log.warn('seeds', text);
+    progress.warn(null, text);
+  };
+  const cacheChecked = await cacheOrWarn({ repo, config, log, signal, progress });
+  if (!cacheChecked) return { reason: 'cache-failed' };
+
+  const { getText } = createHttpClient({ ...config.http, signal });
+  return check({
+    repo,
+    provider: config.debrid.provider,
+    privateSources: privateSourceNames(),
+    getText,
+    log,
+    signal,
+    onStart: progress.startSeeds,
+    onTracker: progress.seedTracker,
+    onWarn,
+  });
+}
+
+async function runSeedCheck({ repo, config, log, signal, report, check = checkSeeds }) {
+  const progress = createProgress(report, { tmdb: false, cache: true, seeds: true });
+  const startedAt = Date.now();
+  try {
+    const run = await seedStep({ repo, config, log, signal, progress, check });
+    const { warnings } = progress.snapshot();
+    repo.writeState(SEEDS_STATE, { ...run, finishedAt: new Date().toISOString(), warnings: warnings.map(({ text }) => text) });
+    progress.endSeeds(run.reason ? 'failed' : 'done', run.reason);
+    if (run.torrents) log.info('seeds', describeSeedRun(run, Date.now() - startedAt));
+    return { reason: run.reason };
+  } finally {
+    progress.finish();
   }
 }
 
@@ -171,11 +219,11 @@ async function runSync({ repo, config, log, signal, only, report }) {
   }
 
   try {
-    if (checksCache) await cacheAfterSync({ repo, config, log, signal, progress });
+    if (checksCache) await cacheOrWarn({ repo, config, log, signal, progress });
   } finally {
     progress.finish();
   }
   return reason ? { reason } : {};
 }
 
-module.exports = { runSync, runEnrich, runCacheCheck };
+module.exports = { runSync, runEnrich, runCacheCheck, runSeedCheck };

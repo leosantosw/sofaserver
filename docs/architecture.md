@@ -141,6 +141,28 @@ the American one. After that, the 2× popularity margin applies.
 
 `requireYear` applies only to movies: episodes without a year are common and don't prevent a match.
 
+### Seeds: active, sleeping, removed
+
+The seed check looks for seeds of what is **not cached** on the debrid. Torrents from
+private trackers are never sent to public trackers, so they are left out.
+
+| Phase | Checked | In the public API? |
+|---|---|---|
+| `active` | every week | yes |
+| `sleeping`, after 4 weekly checks in a row without seeds | 1, 3, 6 and 12 months after falling asleep | no |
+| `removed`, when the 12-month check also fails | never | no |
+
+- **The torrent stays in `item`.** `seed_check` only holds its phase, and `IS_AWAKE`
+  (`db/works.js`) hides the rest. Waking up is one row changing, and the original date is kept.
+- **A seed or a cached copy wakes it up** at once. Cached torrents never fall asleep.
+- **`removed` deletes the items but keeps the hash**, so the next sync doesn't bring it back.
+- **Repeating the check on the same day counts once.** A miss only counts 6 days after the last.
+- **A check may not count.** With no tracker list, fewer than 10 trackers answering, or more than
+  40% of the living torrents losing their seeds at once, no miss is recorded; seeds found still are.
+  It is tried again after 6 hours.
+- **Trackers that invent seeds are ignored:** each one is asked about random hashes first.
+- **DHT is not checked.** A torrent seeded only there looks seedless.
+
 ### Why there is no `work_id`
 
 `item` and `work` are linked by the match key, `(type, title, year)` for movies and
@@ -504,6 +526,16 @@ src/
 │  ├─ index.js               kept answer or a new lookup
 │  ├─ theIntroDb.js          HTTP call to TheIntroDB
 │  └─ pick.js                which mark is valid (pure functions)
+├─ seeds/                   weekly look for seeds in public trackers
+│  ├─ index.js               one check: targets, lists, scan, validity and new states
+│  ├─ lifecycle.js           active -> sleeping -> removed, and when to check again (pure functions)
+│  ├─ trackerLists.js        downloads the public tracker lists; falls back to the last good copy
+│  ├─ scan.js                asks the trackers, skipping what already has a seed
+│  ├─ udpTracker.js          scrape over UDP (BEP 15)
+│  ├─ httpTracker.js         scrape over HTTP (BEP 48)
+│  ├─ bencode.js             reads the HTTP answer
+│  ├─ publicAddress.js       refuses private and reserved addresses
+│  └─ weekly.js              triggers the job once a week
 ├─ job/
 │  ├─ checkSource.js         checks a tracker's 1st page, without writing
 │  ├─ pipeline.js            sync + enrich + cache check, used by the CLI and the panel
@@ -520,6 +552,7 @@ src/
 │  ├─ items.js               item table: writes, rules and cleanup per tracker
 │  ├─ works.js               work table: work, enrichment and API reads
 │  ├─ debridCache.js         debrid_cache table: cached or not per provider and infohash, overwritten
+│  ├─ seeds.js               seed_check table: phase and next check per infohash, overwritten
 │  ├─ episodeSegments.js     episode_segments table: intro and credits per episode, overwritten
 │  ├─ settings.js            setting table: what was saved in the panel
 │  └─ state.js               app_state table: operational state, one row per key, overwritten

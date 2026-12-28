@@ -78,6 +78,11 @@ const SETTINGS_PATCH = hidden({
         additionalProperties: false,
         properties: { provider: { enum: [null, ...PROVIDER_IDS] }, checkCache: { type: 'boolean' } },
       },
+      seeds: {
+        type: 'object',
+        additionalProperties: false,
+        properties: { checkWeekly: { type: 'boolean' } },
+      },
       schedule: {
         type: 'object',
         additionalProperties: false,
@@ -113,7 +118,7 @@ const SETTINGS_PATCH = hidden({
 const START_JOB = hidden({
   params: {
     type: 'object',
-    properties: { job: { type: 'string', enum: ['sync', 'enrich', 'cache'] } },
+    properties: { job: { type: 'string', enum: ['sync', 'enrich', 'cache', 'seeds'] } },
     required: ['job'],
   },
   body: {

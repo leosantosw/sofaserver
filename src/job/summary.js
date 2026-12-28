@@ -2,13 +2,17 @@
 
 const { formatDuration } = require('../lib/duration');
 
-const JOB_LABEL = { sync: 'Atualização do catálogo', enrich: 'Busca de capas e notas', cache: 'Verificação de cache' };
+const JOB_LABEL = { sync: 'Atualização do catálogo', enrich: 'Busca de capas e notas', cache: 'Verificação de cache', seeds: 'Verificação de seeds' };
 
 const REASON_TEXT = {
   'no-tmdb-key': 'sem TMDB_API_KEY: capas e notas não foram buscadas',
   'tmdb-failed': 'a TMDB falhou: capas e notas ficam para a próxima',
   'no-debrid': 'sem debrid configurado: o cache não foi verificado',
   'no-cache-lookup': 'o debrid escolhido não tem consulta de cache',
+  'cache-failed': 'a verificação de cache falhou: esta verificação não contou',
+  'seeds-no-lists': 'nenhuma lista de trackers disponível: esta verificação não contou',
+  'seeds-few-trackers': 'poucos trackers responderam: esta verificação não contou',
+  'seeds-sudden-loss': 'torrents demais perderam os seeds de uma vez: esta verificação não contou',
 };
 
 const percentOf = (part, whole) => `${Math.round((part / whole) * 100)}%`;
@@ -58,6 +62,18 @@ function describeCacheRun(total, ms) {
   ]);
 }
 
+function describeSeedRun(run, ms) {
+  return joined([
+    plural(run.torrents, 'torrent verificado', 'torrents verificados'),
+    `${count(run.answered)} de ${plural(run.trackers, 'tracker respondeu', 'trackers responderam')}`,
+    `${count(run.seedless)} sem seed`,
+    run.slept && plural(run.slept, 'adormeceu', 'adormeceram'),
+    run.woke && plural(run.woke, 'acordou', 'acordaram'),
+    run.removed && plural(run.removed, 'apagado', 'apagados'),
+    formatDuration(ms),
+  ]);
+}
+
 function describeStart(job, { sources } = {}) {
   return joined([`${JOB_LABEL[job]} iniciada`, sources?.length && `só ${sources.join(', ')}`]);
 }
@@ -70,6 +86,7 @@ function outcomeFacts(progress) {
     progress.sources.length > 0 && (inserted ? `+${plural(inserted, 'torrent novo', 'torrents novos')}` : 'nenhum torrent novo'),
     tmdb?.state === 'done' && tmdb.ok > 0 && plural(tmdb.ok, 'obra casada', 'obras casadas'),
     progress.cache?.state === 'done' && progress.cache.done > 0 && `${count(progress.cache.cached)} de ${count(progress.cache.done)} no cache`,
+    progress.seeds?.state === 'done' && progress.seeds.torrents > 0 && `${count(progress.seeds.seeded)} de ${count(progress.seeds.torrents)} com seed`,
   ];
 }
 
@@ -86,4 +103,4 @@ function describeOutcome({ job, result, reason, error, startedAt, finishedAt, pr
   };
 }
 
-module.exports = { describeSourceRun, describeTmdbRun, describeCacheRun, describeStart, describeOutcome, countRemoved };
+module.exports = { describeSourceRun, describeTmdbRun, describeCacheRun, describeSeedRun, describeStart, describeOutcome, countRemoved };

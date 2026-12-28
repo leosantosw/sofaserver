@@ -45,6 +45,11 @@ module.exports = {
     everyMinutes: 60,
   },
 
+  // Weekly look for seeds in public trackers. Set from the panel; off until turned on there.
+  seeds: {
+    checkWeekly: false,
+  },
+
   // `provider` picks one of src/debrid; each provider reads its own token.
   debrid: {
     provider: process.env.DEBRID_PROVIDER || null,

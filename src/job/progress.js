@@ -6,22 +6,25 @@ const MAX_WARNINGS = 20;
  * Structured progress of one run, for the panel to draw instead of parsing the
  * log. Every change hands a snapshot to `report`; nothing is stored anywhere.
  *
- *   phase     'sources' | 'tmdb' | 'cache' | 'done'
+ *   phase     'sources' | 'tmdb' | 'cache' | 'seeds' | 'done'
  *   sources   [{ name, state, pages, maxPages, terms, termIndex, inserted, removed }]
  *   tmdb      { state, total, done, ok, notFound, ambiguous, skipped, failed, startedAt, reason } | null
  *   cache     { state, total, done, cached, reason } | null
+ *   seeds     { state, total, done, torrents, seeded, reason } | null
  *   warnings  [{ source, text }]
  */
 const pendingTmdb = () => ({ state: 'pending', total: 0, done: 0, ok: 0, notFound: 0, ambiguous: 0, skipped: 0, failed: 0, startedAt: null, reason: null });
 
 const pendingCache = () => ({ state: 'pending', total: 0, done: 0, cached: 0, reason: null });
 
+const pendingSeeds = () => ({ state: 'pending', total: 0, done: 0, torrents: 0, seeded: 0, reason: null });
+
 function firstPhase({ sources, tmdb }) {
   if (sources.length) return 'sources';
   return tmdb ? 'tmdb' : 'cache';
 }
 
-function createProgress(report = () => {}, { sources = [], tmdb = true, cache = false } = {}) {
+function createProgress(report = () => {}, { sources = [], tmdb = true, cache = false, seeds = false } = {}) {
   const state = {
     phase: firstPhase({ sources, tmdb }),
     sources: sources.map((source) => ({
@@ -37,6 +40,7 @@ function createProgress(report = () => {}, { sources = [], tmdb = true, cache = 
     })),
     tmdb: tmdb ? pendingTmdb() : null,
     cache: cache ? pendingCache() : null,
+    seeds: seeds ? pendingSeeds() : null,
     warnings: [],
   };
 
@@ -98,6 +102,24 @@ function createProgress(report = () => {}, { sources = [], tmdb = true, cache = 
     endCache(result, reason = null) {
       state.phase = 'cache';
       Object.assign(state.cache, { state: result, reason });
+      emit();
+    },
+
+    startSeeds({ trackers, torrents }) {
+      state.phase = 'seeds';
+      Object.assign(state.seeds, { state: 'running', total: trackers, torrents });
+      emit();
+    },
+
+    seedTracker({ seeded }) {
+      state.seeds.done++;
+      state.seeds.seeded = seeded;
+      emit();
+    },
+
+    endSeeds(result, reason = null) {
+      state.phase = 'seeds';
+      Object.assign(state.seeds, { state: result, reason });
       emit();
     },
 

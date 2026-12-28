@@ -2,7 +2,7 @@
 
 const { hidden, START_JOB } = require('../schemas');
 
-function registerJobRoutes(api, { repo, store, runner, scheduler }) {
+function registerJobRoutes(api, { repo, store, runner, scheduler, weeklySeeds }) {
   api.get('/status', { schema: hidden({}) }, async () => ({
     job: runner.status(),
     schedule: scheduler.status(),
@@ -11,6 +11,7 @@ function registerJobRoutes(api, { repo, store, runner, scheduler }) {
       works: repo.workStats(),
       types: repo.typeStats(),
       cache: repo.cacheStats(store.config().debrid.provider),
+      seeds: { ...repo.seedStats(), ...weeklySeeds.status() },
     },
   }));
 

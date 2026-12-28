@@ -513,6 +513,12 @@ means nobody asked yet. Live answers are stored too, so the filter learns from t
 A provider without a batch cache lookup simply has no check: the step is skipped with a
 reason, and `cached` stays `null`.
 
+### Copies without seeds
+
+When the weekly seed check is on, copies without seeds for 4 weeks leave the lists, the
+search and `torrents`. A work whose copies are all hidden leaves the lists too, but its detail
+still answers `200`, with an empty `torrents`.
+
 ### TorBox endpoints used
 
 Base `https://api.torbox.app/v1/api`, with `Authorization: Bearer`:

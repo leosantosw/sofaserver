@@ -8,6 +8,7 @@ const EDITABLE_TMDB = ['language', 'rps', 'staleDays', 'minVotes'];
 const EDITABLE_SOURCE = ['enabled', 'paused', 'rps', 'pages', 'stopAfterQuietPages', 'content', 'resolutions', 'maxSizeGb', 'freeleechOnly'];
 const EDITABLE_DEBRID = ['provider', 'checkCache'];
 const EDITABLE_SCHEDULE = ['enabled', 'mode', 'time', 'days', 'everyMinutes'];
+const EDITABLE_SEEDS = ['checkWeekly'];
 
 const pick = (obj = {}, keys) =>
   Object.fromEntries(keys.filter((key) => key in obj).map((key) => [key, obj[key]]));
@@ -30,6 +31,7 @@ function buildConfig(base, saved) {
     tmdb: { ...base.tmdb, ...pick(saved.tmdb, EDITABLE_TMDB) },
     debrid: { ...base.debrid, ...pick(saved.debrid, EDITABLE_DEBRID) },
     schedule: { ...base.schedule, ...pick(saved.schedule, EDITABLE_SCHEDULE) },
+    seeds: { ...base.seeds, ...pick(saved.seeds, EDITABLE_SEEDS) },
     sources: sourceDefaults().map((source) => mergeSource(source, saved.sources?.[source.name])),
   };
 }
@@ -39,6 +41,7 @@ const editableView = (config) => ({
   sources: config.sources.map(({ credentials, ...source }) => source),
   debrid: { provider: config.debrid.provider, checkCache: config.debrid.checkCache, providers: providerOptions() },
   schedule: config.schedule,
+  seeds: pick(config.seeds, EDITABLE_SEEDS),
 });
 
 function mergeSourcePatches(saved = {}, patches) {
@@ -60,6 +63,7 @@ function mergePatch(saved, patch) {
   if (patch.tmdb) sections.tmdb = { ...saved.tmdb, ...patch.tmdb };
   if (patch.debrid) sections.debrid = { ...saved.debrid, ...patch.debrid };
   if (patch.schedule) sections.schedule = { ...saved.schedule, ...patch.schedule };
+  if (patch.seeds) sections.seeds = { ...saved.seeds, ...patch.seeds };
   if (patch.sources) sections.sources = mergeSourcePatches(saved.sources, patch.sources);
   return sections;
 }

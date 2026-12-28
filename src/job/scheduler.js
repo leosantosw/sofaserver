@@ -66,6 +66,7 @@ function createScheduler({ store, runner, log, onChange = () => {}, timers = glo
 
   async function fire() {
     try {
+      if (runner.status().running?.job === 'seeds') await runner.idle();
       if (runner.status().running) {
         log.warn('agendamento', 'já havia uma execução rodando; a agendada foi pulada');
       } else {

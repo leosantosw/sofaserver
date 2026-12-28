@@ -19,7 +19,7 @@ const DEDUPE_BY_SEEDERS = `
       SELECT id FROM (
         SELECT id, ROW_NUMBER() OVER (
           PARTITION BY type, title, year, season, season_end, episode, episode_end, language
-          ORDER BY seeders DESC, id ASC
+          ORDER BY infohash IN (SELECT infohash FROM seed_check WHERE phase <> 'active'), seeders DESC, id ASC
         ) AS pos
         FROM item WHERE source = ?1
       ) WHERE pos = 1
@@ -39,6 +39,7 @@ const BEATEN = `
     AND episode IS @episode AND episode_end IS @episodeEnd
     AND language IS @language
     AND seeders >= @seeders
+    AND NOT EXISTS (SELECT 1 FROM seed_check s WHERE s.infohash = item.infohash AND s.phase <> 'active')
   LIMIT 1
 `;
 
@@ -111,6 +112,14 @@ function createItems(db) {
     return new Set(rows.map((row) => row.source_id));
   }
 
+  function retiredHashes(items) {
+    const hashes = items.map((item) => item.infohash).filter(Boolean);
+    const rows = db
+      .prepare("SELECT infohash FROM seed_check WHERE phase <> 'active' AND infohash IN (SELECT value FROM json_each(?))")
+      .all(JSON.stringify(hashes));
+    return new Set(rows.map((row) => row.infohash));
+  }
+
   const languageOf = (item) => item.release.language ?? item.language ?? null;
 
   const isBeaten = (source, item) =>
@@ -139,7 +148,9 @@ function createItems(db) {
     const ts = now();
     const known = knownIds(source, items.map((i) => i.sourceId));
     const fresh = items.filter((item) => !known.has(item.sourceId));
-    const skipped = rules.dedupe === 'seeders' ? new Set(fresh.filter((item) => isBeaten(source, item))) : new Set();
+    const retired = retiredHashes(fresh);
+    const isSkipped = (item) => retired.has(item.infohash) || (rules.dedupe === 'seeders' && isBeaten(source, item));
+    const skipped = new Set(fresh.filter(isSkipped));
 
     transaction(db, () => {
       for (const item of items) {

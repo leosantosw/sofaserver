@@ -21,9 +21,19 @@ const ITEM_TO_WORK = itemOf('w');
  */
 const IS_LEAD = 'w.id = w.lead_id';
 
-const WITH_TORRENTS = `JOIN work m ON m.lead_id = w.lead_id JOIN item i ON ${itemOf('m')}`;
+const IS_AWAKE = "NOT EXISTS (SELECT 1 FROM seed_check s WHERE s.infohash = i.infohash AND s.phase <> 'active')";
 
-const HAS_TORRENTS = `EXISTS (SELECT 1 FROM work m JOIN item i ON ${itemOf('m')} WHERE m.lead_id = w.lead_id)`;
+const VISIBLE_ITEM = `${itemOf('m')} AND ${IS_AWAKE}`;
+
+const WITH_TORRENTS = `JOIN work m ON m.lead_id = w.lead_id JOIN item i ON ${VISIBLE_ITEM}`;
+
+const HAS_TORRENTS = `EXISTS (SELECT 1 FROM work m JOIN item i ON ${VISIBLE_ITEM} WHERE m.lead_id = w.lead_id)`;
+
+const OPEN_WORK = `
+  SELECT w.* FROM work w
+  WHERE w.id = ? AND w.type = ?
+    AND EXISTS (SELECT 1 FROM work m JOIN item i ON ${itemOf('m')} WHERE m.lead_id = w.lead_id)
+`;
 
 const LEAD_SELF = 'UPDATE work SET lead_id = id WHERE lead_id IS NULL';
 
@@ -34,7 +44,7 @@ const RATED = 'CASE WHEN w.votes >= @minVotes THEN w.rating END';
 const WHERE_LISTABLE_ALL = `WHERE w.type = @type AND (w.status = 'ok' OR @all = 1)`;
 
 const HAS_CACHED_COPY = `EXISTS (
-  SELECT 1 FROM work m JOIN item i ON ${itemOf('m')}
+  SELECT 1 FROM work m JOIN item i ON ${VISIBLE_ITEM}
   JOIN debrid_cache c ON c.infohash = i.infohash
   WHERE m.lead_id = w.lead_id AND c.provider = @provider AND c.cached = 1
 )`;
@@ -82,7 +92,7 @@ const CACHED_ITEM = `AND EXISTS (
 
 const seasonsSql = (cached) => `
   SELECT m.lead_id AS workId, i.season, MAX(i.year) AS year, MIN(i.created_at) AS arrivedAt
-  FROM work m JOIN item i ON ${itemOf('m')}
+  FROM work m JOIN item i ON ${VISIBLE_ITEM}
   WHERE m.type = 'series' AND i.season > 1 AND i.year IS NOT NULL ${cached ? CACHED_ITEM : ''}
   GROUP BY m.lead_id, i.season
 `;
@@ -227,8 +237,7 @@ function createWorks(db) {
     return db.prepare(sql).all(bind(sql, { provider: provider ?? '' }));
   }
 
-  const getWork = (id, type) =>
-    db.prepare(`${WORK_SELECT} WHERE w.id = ? AND w.type = ? GROUP BY w.id`).get(id, type);
+  const getWork = (id, type) => db.prepare(OPEN_WORK).get(id, type);
 
   const listTorrents = (workId) => db.prepare(TORRENTS_OF_WORK).all(workId);
 
@@ -304,4 +313,4 @@ function createWorks(db) {
   return { listWorks, homeWorks, workSeasons, getWork, listTorrents, pendingWorks, registerWorks, refreshLeads, saveWork, workStats, typeStats };
 }
 
-module.exports = { createWorks, cachedClause, WITH_TORRENTS, HAS_TORRENTS, HAS_CACHED_COPY, IS_LEAD, ITEM_TO_WORK };
+module.exports = { createWorks, IS_AWAKE, cachedClause, WITH_TORRENTS, HAS_TORRENTS, HAS_CACHED_COPY, IS_LEAD, ITEM_TO_WORK };

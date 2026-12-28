@@ -95,6 +95,18 @@ CREATE TABLE IF NOT EXISTS episode_segments (
   PRIMARY KEY (tmdb_id, season, episode)
 );
 
+-- Whether a torrent still has seeds: one row per infohash, overwritten on each check.
+CREATE TABLE IF NOT EXISTS seed_check (
+  infohash      TEXT PRIMARY KEY,
+  phase         TEXT NOT NULL,     -- active | sleeping | removed
+  seeders       INTEGER NOT NULL,
+  misses        INTEGER NOT NULL,
+  stage         INTEGER NOT NULL,
+  slept_at      INTEGER,
+  checked_at    INTEGER NOT NULL,
+  next_check_at INTEGER
+);
+
 CREATE INDEX IF NOT EXISTS ix_item_created ON item (created_unix DESC);
 CREATE INDEX IF NOT EXISTS ix_item_seeders ON item (seeders DESC);
 CREATE INDEX IF NOT EXISTS ix_item_title   ON item (title);

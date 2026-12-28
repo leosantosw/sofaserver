@@ -7,6 +7,7 @@ const { createSearch } = require('./search');
 const { createUnmatched } = require('./unmatched');
 const { createState } = require('./state');
 const { createDebridCache } = require('./debridCache');
+const { createSeeds } = require('./seeds');
 const { createDataVersion } = require('./dataVersion');
 const { createEpisodeSegments } = require('./episodeSegments');
 
@@ -24,6 +25,7 @@ const createRepo = (db) => {
     ...createUnmatched(db),
     ...createState(db),
     ...createDebridCache(db),
+    ...createSeeds(db),
     ...createEpisodeSegments(db, outsideCatalog),
     dataVersion,
   };
